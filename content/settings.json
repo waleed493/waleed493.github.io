@@ -1,0 +1,15 @@
+{
+  "siteName": "أفق المعرفة",
+  "tagline": "المعرفة تبدأ بفكرة",
+  "description": "مدونة عربية تقدم محتوى موثوقًا ومبسطًا في التقنية والثقافة والتطوير المهني والأمن الرقمي والتعلم الذاتي.",
+  "logoUrl": "",
+  "faviconUrl": "/favicon.svg",
+  "contactEmail": "",
+  "contactPhone": "",
+  "social": {
+    "twitter": "",
+    "linkedin": "",
+    "youtube": ""
+  },
+  "siteVisible": true
+}
