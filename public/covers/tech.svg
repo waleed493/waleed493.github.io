@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d5c63"/><stop offset="1" stop-color="#12808a"/></linearGradient></defs>
 <rect width="1200" height="630" fill="url(#g)"/>
-<circle cx="980" cy="120" r="220" fill="#ffffff" opacity="0.12"/>
-<circle cx="180" cy="540" r="260" fill="#ffffff" opacity="0.10"/>
-<circle cx="600" cy="315" r="120" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/>
-<path d="M480 315 Q600 215 720 315 Q600 415 480 315Z" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.9"/>
-<circle cx="600" cy="315" r="34" fill="#ffffff" opacity="0.95"/>
-<text x="600" y="520" font-family="sans-serif" font-size="54" font-weight="bold" fill="#ffffff" text-anchor="middle">تقنية</text>
+<circle cx="1020" cy="90" r="230" fill="#ffffff" opacity="0.10"/>
+<circle cx="140" cy="560" r="270" fill="#ffffff" opacity="0.08"/>
+<circle cx="600" cy="320" r="185" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.35"/>
+<circle cx="600" cy="320" r="150" fill="#ffffff" opacity="0.08"/>
+<rect x="520" y="215" width="160" height="160" rx="22" fill="none" stroke="#fff" stroke-width="7"/><rect x="565" y="260" width="70" height="70" rx="12" fill="#f5bc63"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M555 215v-42M600 215v-42M645 215v-42M555 417v-42M600 417v-42M645 417v-42M520 250h-42M520 295h-42M520 340h-42M722 250h-42M722 295h-42M722 340h-42"/></g>
+<text x="600" y="565" font-family="sans-serif" font-size="50" font-weight="bold" fill="#ffffff" text-anchor="middle">تقنية</text>
 </svg>

@@ -6,25 +6,70 @@ export async function StaticPage({ slug }: { slug: string }) {
   const [pages, settings] = await Promise.all([getPages(), getSettings()]);
   const page = pages.find((p) => p.slug === slug);
   if (!page) notFound();
+  const hasContact =
+    slug === "contact" &&
+    (settings.contactEmail ||
+      settings.contactPhone ||
+      settings.social.linkedin ||
+      settings.social.twitter ||
+      settings.social.youtube);
   return (
-    <div className="container section">
-      <h1 style={{ fontSize: "2.3rem", marginTop: 0 }}>{page!.title}</h1>
+    <div className="container">
+      <div className="page-head">
+        <h1>{page!.title}</h1>
+      </div>
       <div
         className="prose"
+        style={{ paddingTop: 22 }}
         dangerouslySetInnerHTML={{ __html: renderMarkdown(page!.content) }}
       />
-      {slug === "contact" && (settings.contactEmail || settings.contactPhone) && (
-        <div className="about-strip">
+      {hasContact && (
+        <div className="contact-card">
           <h2>بيانات التواصل</h2>
           {settings.contactEmail && (
             <p>
               البريد الإلكتروني:{" "}
-              <a href={`mailto:${settings.contactEmail}`} style={{ color: "var(--teal)", fontWeight: 800 }}>
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                style={{ color: "var(--brand2)", fontWeight: 700 }}
+              >
                 {settings.contactEmail}
               </a>
             </p>
           )}
           {settings.contactPhone && <p>الهاتف: {settings.contactPhone}</p>}
+          <div className="contact-links">
+            {settings.social.linkedin && (
+              <a
+                className="btn"
+                href={settings.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                لينكدإن
+              </a>
+            )}
+            {settings.social.twitter && (
+              <a
+                className="btn ghost"
+                href={settings.social.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                منصة إكس
+              </a>
+            )}
+            {settings.social.youtube && (
+              <a
+                className="btn ghost"
+                href={settings.social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                يوتيوب
+              </a>
+            )}
+          </div>
         </div>
       )}
     </div>

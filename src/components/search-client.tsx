@@ -33,14 +33,13 @@ export default function SearchClient({
   }, [articles, q]);
 
   return (
-    <div className="container section">
-      <div className="section-head">
-        <h2>نتائج البحث{q && <> عن «{q}»</>}</h2>
+    <div className="container">
+      <div className="page-head">
+        <h1>نتائج البحث{q && <> عن «{q}»</>}</h1>
       </div>
       <form
-        className="search-box"
+        className="search-box search-page-box"
         role="search"
-        style={{ margin: "0 0 34px", border: "1px solid var(--line)" }}
         onSubmit={(e) => e.preventDefault()}
       >
         <input
@@ -50,11 +49,11 @@ export default function SearchClient({
           placeholder="ابحث عن مقال أو موضوع…"
           aria-label="بحث"
         />
-        <button type="submit">بحث</button>
+        <button type="submit">ابحث</button>
       </form>
-      {!q && <p>اكتب كلمة للبحث في مقالات المدونة.</p>}
+      {!q && <p className="empty-note">اكتب كلمة للبحث في مقالات المدونة.</p>}
       {q && results.length === 0 && (
-        <p>لم نجد مقالات مطابقة لبحثك، جرّب كلمات أخرى.</p>
+        <p className="empty-note">لم نجد مقالات مطابقة لبحثك، جرّب كلمات أخرى.</p>
       )}
       <div className="grid">
         {results.map((a) => (

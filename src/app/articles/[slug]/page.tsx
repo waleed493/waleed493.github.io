@@ -7,9 +7,9 @@ import {
   getPublishedArticles,
 } from "@/lib/store";
 import { renderMarkdown } from "@/lib/markdown";
-import { ArticleCard, formatDate } from "@/components/ui";
+import { ArticleCard, categoryStyle, formatDate } from "@/components/ui";
 import { ShareButtons } from "@/components/client";
-
+import { BookMark } from "@/components/bookmark";
 
 export const dynamicParams = false;
 
@@ -64,22 +64,44 @@ export default async function ArticlePage({
     .filter((a) => a.categoryId === article!.categoryId && a.id !== article!.id)
     .slice(0, 3);
   const catById = new Map(categories.map((c) => [c.id, c]));
+  const style = categoryStyle(category?.id);
 
   return (
-    <div className="container" style={{ paddingTop: 34 }}>
+    <div className="article-wrap">
+      <nav className="breadcrumb" aria-label="مسار التنقل">
+        <Link href="/">الرئيسية</Link>
+        {" ← "}
+        <Link href="/articles">المقالات</Link>
+        {category && (
+          <>
+            {" ← "}
+            <Link href={`/categories/${category.slug}`}>{category.name}</Link>
+          </>
+        )}
+      </nav>
       {category && (
-        <Link className="badge" href={`/categories/${category.slug}`}>
+        <Link
+          className="badge"
+          href={`/categories/${category.slug}`}
+          style={{ background: style.soft }}
+        >
           {category.name}
         </Link>
       )}
       <h1 className="article-title">{article!.title}</h1>
-      <div className="meta">
-        <time dateTime={article!.publishedAt}>
-          {formatDate(article!.publishedAt)}
-        </time>
-        {article!.keywords.map((k) => (
-          <span key={k}>#{k}</span>
-        ))}
+      <p className="article-lead">{article!.excerpt}</p>
+      <div className="author-line">
+        <span className="author-avatar">
+          <BookMark />
+        </span>
+        <span>
+          <b>فريق أفق المعرفة</b>
+          <span className="meta">
+            <time dateTime={article!.publishedAt}>
+              {formatDate(article!.publishedAt)}
+            </time>
+          </span>
+        </span>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="article-hero" src={article!.image} alt={article!.title} />
@@ -87,6 +109,15 @@ export default async function ArticlePage({
         className="prose"
         dangerouslySetInnerHTML={{ __html: renderMarkdown(article!.content) }}
       />
+      {article!.keywords.length > 0 && (
+        <div className="tags-row">
+          {article!.keywords.map((k) => (
+            <span className="tag" key={k}>
+              #{k}
+            </span>
+          ))}
+        </div>
+      )}
       <ShareButtons title={article!.title} />
       {related.length > 0 && (
         <section className="section">

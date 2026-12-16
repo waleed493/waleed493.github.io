@@ -1,10 +1,133 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import type { Category, SiteSettings } from "@/lib/types";
+import { BookMark } from "@/components/bookmark";
+
+export function ThemeToggle() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    setDark(document.documentElement.dataset.theme === "dark");
+  }, []);
+  const toggle = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try {
+      localStorage.setItem("ofoq-theme", next);
+    } catch {
+      /* private mode */
+    }
+    setDark(!dark);
+  };
+  return (
+    <button
+      className="icon-btn"
+      onClick={toggle}
+      aria-label={dark ? "الوضع النهاري" : "الوضع الليلي"}
+      title={dark ? "الوضع النهاري" : "الوضع الليلي"}
+    >
+      {dark ? "☀️" : "🌙"}
+    </button>
+  );
+}
+
+export function HeaderClient({
+  settings,
+  categories,
+}: {
+  settings: SiteSettings;
+  categories: Category[];
+}) {
+  const [open, setOpen] = useState(false);
+  const links = [
+    { href: "/", label: "الرئيسية" },
+    { href: "/articles", label: "المقالات" },
+    ...categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })),
+    { href: "/about", label: "من نحن" },
+    { href: "/contact", label: "تواصل معنا" },
+  ];
+  return (
+    <header className="site-header">
+      <div className="container header-inner">
+        <Link href="/" className="logo" aria-label={settings.siteName}>
+          <span className="logo-mark">
+            <BookMark />
+          </span>
+          <span>
+            <span className="logo-name">{settings.siteName}</span>
+            <span className="logo-tag">{settings.tagline}</span>
+          </span>
+        </Link>
+        <nav className="main-nav" aria-label="التنقل الرئيسي">
+          {links.map((l) => (
+            <Link key={l.href + l.label} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <ThemeToggle />
+          <button
+            className="icon-btn hamburger"
+            onClick={() => setOpen(!open)}
+            aria-label="القائمة"
+            aria-expanded={open}
+          >
+            {open ? "✕" : "☰"}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <nav className="mobile-nav" aria-label="قائمة الجوال">
+          {links.map((l) => (
+            <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
+      )}
+    </header>
+  );
+}
+
+const IDEAS = [
+  "تعلّم مهارة جديدة لا يحتاج ساعات طويلة؛ عشرون دقيقة مركّزة كل يوم تصنع فرقًا حقيقيًا خلال أشهر.",
+  "كلمة مرور قوية ومختلفة لكل حساب، مع تفعيل المصادقة الثنائية، تحميك من أغلب محاولات الاختراق.",
+  "قبل أن تشارك أي خبر، توقّف دقيقة وتحقق من مصدره؛ المعلومة الصحيحة تنتشر أبطأ من الشائعة، لكنها تبقى.",
+  "سيرتك الذاتية الجيدة لا تسرد مهامك فقط، بل تروي أثرك: ماذا أنجزت، وكيف تغيّر العمل بوجودك؟",
+  "النسخ الاحتياطي قاعدة ذهبية: نسختان من ملفاتك المهمة، في مكانين مختلفين، إحداهما خارج جهازك.",
+  "القراءة اليومية ولو صفحات قليلة تبني حصيلة معرفية تتراكم بهدوء، كما يتراكم الماء قطرة بعد قطرة.",
+  "إذا بدا لك عرض ما أفضل من أن يكون حقيقيًا، فغالبًا هو كذلك؛ تريّث قبل أن تضغط أي رابط.",
+  "إدارة الوقت تبدأ من معرفة أين يذهب وقتك فعلًا؛ راقب يومك أسبوعًا واحدًا وستندهش من النتيجة.",
+];
+
+export function IdeaBanner() {
+  const [index, setIndex] = useState(() => {
+    const day = Math.floor(Date.now() / 86400000);
+    return day % IDEAS.length;
+  });
+  return (
+    <section className="idea-banner" aria-label="فكرة اليوم">
+      <div className="idea-kicker">✦ إلهام يومي</div>
+      <h2>فكرة اليوم</h2>
+      <p className="idea-text">{IDEAS[index]}</p>
+      <button
+        className="btn gold"
+        onClick={() => setIndex((i) => (i + 1) % IDEAS.length)}
+      >
+        فكرة أخرى
+      </button>
+    </section>
+  );
+}
 
 export function ShareButtons({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
-  const url = typeof window !== "undefined" ? window.location.href : "";
+  const [url, setUrl] = useState("");
+  useEffect(() => {
+    setUrl(window.location.href);
+  }, []);
   const share = async () => {
     if (navigator.share) {
       try {
@@ -26,7 +149,7 @@ export function ShareButtons({ title }: { title: string }) {
       <a
         className="btn ghost"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`}
       >
         مشاركة على إكس
@@ -34,7 +157,7 @@ export function ShareButtons({ title }: { title: string }) {
       <a
         className="btn ghost"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`}
       >
         مشاركة على لينكدإن
@@ -42,7 +165,7 @@ export function ShareButtons({ title }: { title: string }) {
       <a
         className="btn ghost"
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`}
       >
         مشاركة عبر واتساب
@@ -50,4 +173,3 @@ export function ShareButtons({ title }: { title: string }) {
     </div>
   );
 }
-

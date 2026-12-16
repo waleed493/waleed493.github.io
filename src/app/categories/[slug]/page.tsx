@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCategories, getPublishedArticles } from "@/lib/store";
-import { ArticleCard } from "@/components/ui";
-
+import { ArticleCard, categoryStyle } from "@/components/ui";
 
 export const dynamicParams = false;
 
@@ -34,16 +33,26 @@ export default async function CategoryPage({
   const articles = (await getPublishedArticles()).filter(
     (a) => a.categoryId === category!.id,
   );
+  const style = categoryStyle(category!.id);
   return (
-    <div className="container section">
-      <h1 style={{ fontSize: "2.2rem", margin: "0 0 6px" }}>{category!.name}</h1>
-      <p style={{ color: "var(--muted)", maxWidth: 720 }}>{category!.description}</p>
-      <div className="grid" style={{ marginTop: 28 }}>
-        {articles.map((a) => (
-          <ArticleCard key={a.id} article={a} category={category} />
-        ))}
+    <div className="container">
+      <div className="page-head">
+        <span className="cat-icon" style={{ background: style.color, marginBottom: 18 }}>
+          {style.icon}
+        </span>
+        <h1>{category!.name}</h1>
+        <p>{category!.description}</p>
       </div>
-      {articles.length === 0 && <p>لا توجد مقالات في هذا القسم بعد.</p>}
+      <section className="section" style={{ paddingTop: 30 }}>
+        <div className="grid">
+          {articles.map((a) => (
+            <ArticleCard key={a.id} article={a} category={category} />
+          ))}
+        </div>
+        {articles.length === 0 && (
+          <p className="empty-note">لا توجد مقالات في هذا القسم بعد.</p>
+        )}
+      </section>
     </div>
   );
 }
