@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#92400e"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a5a12"/><stop offset="1" stop-color="#e39a2d"/></linearGradient></defs>
 <rect width="1200" height="630" fill="url(#g)"/>
-<circle cx="980" cy="120" r="220" fill="#ffffff" opacity="0.12"/>
-<circle cx="180" cy="540" r="260" fill="#ffffff" opacity="0.10"/>
-<circle cx="600" cy="315" r="120" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.5"/>
-<path d="M480 315 Q600 215 720 315 Q600 415 480 315Z" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.9"/>
-<circle cx="600" cy="315" r="34" fill="#ffffff" opacity="0.95"/>
-<text x="600" y="520" font-family="sans-serif" font-size="54" font-weight="bold" fill="#ffffff" text-anchor="middle">ثقافة</text>
+<circle cx="1020" cy="90" r="230" fill="#ffffff" opacity="0.10"/>
+<circle cx="140" cy="560" r="270" fill="#ffffff" opacity="0.08"/>
+<circle cx="600" cy="320" r="185" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.35"/>
+<circle cx="600" cy="320" r="150" fill="#ffffff" opacity="0.08"/>
+<path d="M600 200 L760 270 L600 340 L440 270 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M510 305 V390 C510 430 690 430 690 390 V305" fill="none" stroke="#fff" stroke-width="7"/><path d="M760 270 V370" stroke="#f5bc63" stroke-width="7" stroke-linecap="round"/><circle cx="760" cy="385" r="13" fill="#f5bc63"/>
+<text x="600" y="565" font-family="sans-serif" font-size="50" font-weight="bold" fill="#ffffff" text-anchor="middle">ثقافة</text>
 </svg>
