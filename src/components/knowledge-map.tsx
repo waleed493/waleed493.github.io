@@ -66,8 +66,9 @@ export default function KnowledgeMap({
 }: {
   categories: MapCategoryInput[];
   articles: MapArticleInput[];
-  /** "home" embeds the same interactive map on the home page, compactly:
-      no stats/search toolbar (the hero already has both), responsive sizing. */
+  /** "home" embeds the same interactive map on the home page, compactly,
+      with responsive sizing. No map search (removed per owner request);
+      the site's main hero/header search is separate. */
   variant?: "full" | "home";
 }) {
   const home = variant === "home";
@@ -78,7 +79,6 @@ export default function KnowledgeMap({
   );
   const bg = useMemo(() => backgroundStars(), []);
   const deco = useMemo(() => decorativeConstellation(), []);
-  const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("all");
   const [selected, setSelected] = useState<ArticleStar | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
@@ -98,16 +98,7 @@ export default function KnowledgeMap({
   const drag = useRef<{ moved: boolean; pinch?: number } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
-  const q = query.trim();
-  const matches = (s: ArticleStar) =>
-    !q ||
-    s.title.includes(q) ||
-    s.excerpt.includes(q) ||
-    s.keywords.some((k) => k.includes(q)) ||
-    s.categoryName.includes(q);
-  const dimmed = (s: ArticleStar) =>
-    (filter !== "all" && s.categoryId !== filter) || !matches(s);
-  const matchCount = q ? stars.filter(matches).length : null;
+  const dimmed = (s: ArticleStar) => filter !== "all" && s.categoryId !== filter;
 
   const clampView = (v: { k: number; x: number; y: number }) => {
     const k = Math.min(2.6, Math.max(1, v.k));
@@ -178,31 +169,7 @@ export default function KnowledgeMap({
           <div><b>▦ {categories.length}</b><span>أقسام رئيسية</span></div>
           <div><b>★ {articles.filter((a) => a.featured).length}</b><span>مقالات مميزة</span></div>
         </div>
-        <form
-          className="kmap-search"
-          role="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const first = stars.find(matches);
-            if (first) setSelected(first);
-          }}
-        >
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث عن مقال، موضوع، أو مهارة…"
-            aria-label="بحث في خريطة المعرفة"
-          />
-          <button type="submit">بحث</button>
-        </form>
       </div>
-      {matchCount !== null && (
-        <p className="kmap-match" role="status">
-          {matchCount === 0
-            ? "لا توجد نجوم مطابقة لبحثك، جرّب كلمة أخرى."
-            : `وجدنا ${matchCount} ${matchCount === 1 ? "نجمة مطابقة" : "نجوم مطابقة"} مضيئة في الخريطة.`}
-        </p>
-      )}
 
       <div className="kmap-stage" ref={wrapRef}>
         <svg
