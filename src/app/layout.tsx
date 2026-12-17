@@ -37,6 +37,12 @@ export default async function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        {/* Ask browsers to revalidate HTML instead of serving a stale copy.
+            GitHub Pages sets its own cache headers (max-age=600) and ignores
+            some of this; the real freshness mechanism is the build-id poll
+            in components/update-watcher.tsx. */}
+        <meta httpEquiv="Cache-Control" content="no-cache, must-revalidate" />
+        <meta httpEquiv="Pragma" content="no-cache" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

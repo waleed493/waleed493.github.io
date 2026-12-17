@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import UpdateWatcher from "@/components/update-watcher";
 
 /**
  * Public header/footer wrapper. The private /admin dashboard renders
@@ -24,6 +25,7 @@ export default function Chrome({
       {header}
       <main>{children}</main>
       {footer}
+      <UpdateWatcher />
     </>
   );
 }

@@ -31,7 +31,7 @@ import {
 
 const TOKEN_KEY = "ofoq-admin-token";
 const SAVED_MSG =
-  "تم الحفظ في GitHub بنجاح. سيتحدث الموقع تلقائيًا خلال دقيقة أو دقيقتين تقريبًا.";
+  "تم الحفظ في GitHub بنجاح. بيظهر المحتوى الجديد للزوار تلقائيًا خلال دقيقة أو دقيقتين تقريبًا، بدون ما يحدّثون الصفحة.";
 
 interface ArticleEntry {
   article: Article;
@@ -323,7 +323,8 @@ export default function AdminDashboard() {
           </div>
           <p className="admin-hint" style={{ marginTop: 18 }}>
             هذه الأرقام حقيقية من ملفات موقعك في GitHub. أي تعديل تحفظه هنا يُرفع
-            إلى المستودع ويظهر للزوار تلقائيًا خلال دقيقة أو دقيقتين.
+            إلى المستودع ويظهر للزوار تلقائيًا خلال دقيقة أو دقيقتين، بدون ما
+            يحتاجون يحدّثون الصفحة.
           </p>
           <div className="admin-actions">
             <button
