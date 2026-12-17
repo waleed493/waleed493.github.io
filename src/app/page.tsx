@@ -49,8 +49,8 @@ export default async function HomePage() {
               "منصة معرفية وثقافية تقدّم محتوى مفيدًا ومبسطًا في التقنية والثقافة والتطوير المهني والأمن الرقمي."}
           </p>
           <form className="search-box" action="/search" method="get" role="search">
-            <input name="q" placeholder="ابحث عن مقال أو موضوع…" aria-label="بحث" />
-            <button type="submit">ابحث</button>
+            <input name="q" placeholder="ابحث عن مقال، موضوع، أو مهارة…" aria-label="بحث" />
+            <button type="submit">بحث</button>
           </form>
           <div className="hero-stats">
             <div className="stat">
@@ -70,9 +70,9 @@ export default async function HomePage() {
       </section>
 
       <div className="container">
-        <section className="section">
+        <section className="section" id="categories">
           <div className="section-head">
-            <h2>تصفح حسب القسم</h2>
+            <h2>تصفح حسب <span className="gold-word">القسم</span></h2>
           </div>
           <div className="cat-grid">
             {categories.map((c) => {
@@ -116,7 +116,7 @@ export default async function HomePage() {
         {featuredMain && (
           <section className="section">
             <div className="section-head">
-              <h2>مقالات مميزة</h2>
+              <h2>مقالات <span className="gold-word">مميزة</span></h2>
               <Link className="more" href="/articles">
                 جميع المقالات ←
               </Link>
@@ -143,7 +143,7 @@ export default async function HomePage() {
 
         <section className="section">
           <div className="section-head">
-            <h2>أحدث المقالات</h2>
+            <h2>أحدث <span className="gold-word">المقالات</span></h2>
             <Link className="more" href="/articles">
               عرض الكل ←
             </Link>

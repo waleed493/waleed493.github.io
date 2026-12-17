@@ -43,10 +43,14 @@ export function HeaderClient({
   const links = [
     { href: "/", label: "الرئيسية" },
     { href: "/articles", label: "المقالات" },
-    { href: "/map", label: "خريطة المعرفة" },
-    ...categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })),
+    { href: "/map", label: "خريطة المعرفة", highlight: true },
+    { href: "/#categories", label: "الأقسام" },
     { href: "/about", label: "من نحن" },
     { href: "/contact", label: "تواصل معنا" },
+  ];
+  const mobileLinks = [
+    ...links,
+    ...categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })),
   ];
   return (
     <header className="site-header">
@@ -57,18 +61,21 @@ export function HeaderClient({
           </span>
           <span>
             <span className="logo-name">{settings.siteName}</span>
-            <span className="logo-tag">{settings.tagline}</span>
+            <span className="logo-tag">منصة عربية للقراءة والتعلم</span>
           </span>
         </Link>
         <nav className="main-nav" aria-label="التنقل الرئيسي">
           {links.map((l) => (
-            <Link key={l.href + l.label} href={l.href}>
+            <Link key={l.href + l.label} href={l.href} className={l.highlight ? "nav-highlight" : undefined}>
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="header-actions">
-          <ThemeToggle />
+          <Link href="/articles" className="btn gold header-cta">ابدأ القراءة ←</Link>
+          <Link href="/search" className="icon-btn" aria-label="بحث" title="بحث">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          </Link>
           <button
             className="icon-btn hamburger"
             onClick={() => setOpen(!open)}
@@ -81,7 +88,7 @@ export function HeaderClient({
       </div>
       {open && (
         <nav className="mobile-nav" aria-label="قائمة الجوال">
-          {links.map((l) => (
+          {mobileLinks.map((l) => (
             <Link key={l.href + l.label} href={l.href} onClick={() => setOpen(false)}>
               {l.label}
             </Link>

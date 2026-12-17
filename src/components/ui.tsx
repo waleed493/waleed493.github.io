@@ -9,8 +9,8 @@ export const CATEGORY_STYLE: Record<
   { color: string; soft: string; icon: React.ReactNode }
 > = {
   tech: {
-    color: "linear-gradient(145deg,#0d5c63,#12808a)",
-    soft: "#e0f0f1",
+    color: "linear-gradient(145deg,#0369a1,#38bdf8)",
+    soft: "rgba(56,189,248,.16)",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         <rect x="7" y="7" width="10" height="10" rx="2" />
@@ -20,8 +20,8 @@ export const CATEGORY_STYLE: Record<
     ),
   },
   culture: {
-    color: "linear-gradient(145deg,#8a5a12,#e39a2d)",
-    soft: "#faf0dc",
+    color: "linear-gradient(145deg,#7e22ce,#a855f7)",
+    soft: "rgba(168,85,247,.16)",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 4 22 9 12 14 2 9Z" />
@@ -31,8 +31,8 @@ export const CATEGORY_STYLE: Record<
     ),
   },
   career: {
-    color: "linear-gradient(145deg,#1d4e6b,#2f7ea6)",
-    soft: "#e2eef5",
+    color: "linear-gradient(145deg,#047857,#2ee6a8)",
+    soft: "rgba(46,230,168,.14)",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
         <rect x="3" y="8" width="18" height="12" rx="2.5" />
@@ -42,8 +42,8 @@ export const CATEGORY_STYLE: Record<
     ),
   },
   security: {
-    color: "linear-gradient(145deg,#7e2a2a,#c0453e)",
-    soft: "#f9e6e4",
+    color: "linear-gradient(145deg,#b91c1c,#fb5e4b)",
+    soft: "rgba(251,94,75,.15)",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 3l7 2.6V11c0 4.6-3 7.9-7 9.5C8 18.9 5 15.6 5 11V5.6Z" />
@@ -52,8 +52,8 @@ export const CATEGORY_STYLE: Record<
     ),
   },
   discover: {
-    color: "linear-gradient(145deg,#14532d,#2e8b57)",
-    soft: "#e2f1e7",
+    color: "linear-gradient(145deg,#b45309,#f5bc63)",
+    soft: "rgba(245,188,99,.16)",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="9" />
@@ -108,6 +108,7 @@ export function Footer({
                 {c.name}
               </Link>
             ))}
+            <Link href="/map">خريطة المعرفة</Link>
           </div>
           <div>
             <h3>تواصل</h3>

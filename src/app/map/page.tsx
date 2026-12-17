@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCategories, getPublishedArticles } from "@/lib/store";
 import KnowledgeMap from "@/components/knowledge-map";
+import { ArticleCard } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "خريطة المعرفة",
@@ -46,6 +47,18 @@ export default async function MapPage() {
             publishedAt: a.publishedAt,
           }))}
         />
+        <section className="kmap-latest" aria-label="أحدث المقالات">
+          <div className="grid">
+            {articles.slice(0, 3).map((a) => (
+              <ArticleCard
+                key={a.id}
+                article={a}
+                category={categories.find((c) => c.id === a.categoryId)}
+                variant="horizontal"
+              />
+            ))}
+          </div>
+        </section>
       </div>
     </section>
   );
