@@ -8,7 +8,7 @@
 // online, cached copy only as an offline fallback. Hashed build assets
 // (_next/static) are immutable, so they are cache-first. The private
 // /admin dashboard is never intercepted.
-const BUILD_ID = "mxry7o5h-6c1c5d97";
+const BUILD_ID = "mxrygrrg-e2ec9cd4";
 const PAGES_CACHE = `ofoq-pages-${BUILD_ID}`;
 const ASSETS_CACHE = `ofoq-assets-${BUILD_ID}`;
 const CURRENT_CACHES = [PAGES_CACHE, ASSETS_CACHE];
