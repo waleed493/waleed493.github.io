@@ -43,6 +43,7 @@ export function HeaderClient({
   const links = [
     { href: "/", label: "الرئيسية" },
     { href: "/articles", label: "المقالات" },
+    { href: "/map", label: "خريطة المعرفة" },
     ...categories.map((c) => ({ href: `/categories/${c.slug}`, label: c.name })),
     { href: "/about", label: "من نحن" },
     { href: "/contact", label: "تواصل معنا" },

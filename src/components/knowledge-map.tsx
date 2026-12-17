@@ -1,0 +1,389 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  MAP_W,
+  MAP_H,
+  buildMapData,
+  backgroundStars,
+  type MapArticleInput,
+  type MapCategoryInput,
+  type ArticleStar,
+} from "@/lib/knowledge-map";
+
+const ICONS: Record<string, React.ReactNode> = {
+  tech: (
+    <>
+      <rect x="-11" y="-11" width="22" height="22" rx="4" />
+      <rect x="-4" y="-4" width="8" height="8" fill="currentColor" stroke="none" />
+      <path d="M-6-11v-6M0-11v-6M6-11v-6M-6 17v-6M0 17v-6M6 17v-6M-11-6h-6M-11 0h-6M-11 6h-6M17-6h-6M17 0h-6M17 6h-6" />
+    </>
+  ),
+  culture: (
+    <>
+      <path d="M0-13C-5-17-12-17-16-15v26c4-2 11-2 16 2 5-4 12-4 16-2v-26c-4-2-11-2-16 2Z" />
+      <path d="M0-13v26" />
+    </>
+  ),
+  career: (
+    <>
+      <path d="M-15 13h30" />
+      <path d="M-12 8l8-9 6 5 10-12" />
+      <path d="M4-8h8v8" />
+    </>
+  ),
+  security: (
+    <>
+      <path d="M0-16l13 4.5V0c0 8.5-5.5 14.5-13 17C-7.5 14.5-13 8.5-13 0v-11.5Z" />
+      <rect x="-5" y="-2" width="10" height="9" rx="2" />
+      <path d="M-3-2v-3a3 3 0 0 1 6 0v3" />
+    </>
+  ),
+  discover: (
+    <>
+      <circle r="16" />
+      <path d="M7-7l-3.5 10.5L-7 7l3.5-10.5Z" />
+      <circle r="1.6" fill="currentColor" stroke="none" />
+    </>
+  ),
+};
+
+function formatDate(iso: string) {
+  try {
+    return new Intl.DateTimeFormat("ar", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
+  } catch {
+    return iso;
+  }
+}
+
+export default function KnowledgeMap({
+  categories,
+  articles,
+}: {
+  categories: MapCategoryInput[];
+  articles: MapArticleInput[];
+}) {
+  const { nodes, stars, links } = useMemo(
+    () => buildMapData(categories, articles),
+    [categories, articles],
+  );
+  const bg = useMemo(() => backgroundStars(), []);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<string>("all");
+  const [selected, setSelected] = useState<ArticleStar | null>(null);
+  const [legendOpen, setLegendOpen] = useState(false);
+  const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const drag = useRef<{ moved: boolean; pinch?: number } | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const q = query.trim();
+  const matches = (s: ArticleStar) =>
+    !q ||
+    s.title.includes(q) ||
+    s.excerpt.includes(q) ||
+    s.keywords.some((k) => k.includes(q)) ||
+    s.categoryName.includes(q);
+  const dimmed = (s: ArticleStar) =>
+    (filter !== "all" && s.categoryId !== filter) || !matches(s);
+  const matchCount = q ? stars.filter(matches).length : null;
+
+  const clampView = (v: { k: number; x: number; y: number }) => {
+    const k = Math.min(2.6, Math.max(1, v.k));
+    const maxX = (MAP_W * (k - 1)) / 2 + 60;
+    const maxY = (MAP_H * (k - 1)) / 2 + 60;
+    return {
+      k,
+      x: Math.min(maxX, Math.max(-maxX, v.x)),
+      y: Math.min(maxY, Math.max(-maxY, v.y)),
+    };
+  };
+  const zoomBy = (f: number) => setView((v) => clampView({ ...v, k: v.k * f }));
+  const resetView = () => setView({ k: 1, x: 0, y: 0 });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag.current = { moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const prev = pointers.current.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const rect = wrapRef.current?.getBoundingClientRect();
+    const scale = rect ? MAP_W / rect.width : 1;
+    if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (drag.current?.pinch) {
+        const f = dist / drag.current.pinch;
+        setView((v) => clampView({ ...v, k: v.k * f }));
+      }
+      if (drag.current) {
+        drag.current.pinch = dist;
+        drag.current.moved = true;
+      }
+      return;
+    }
+    if (Math.abs(dx) + Math.abs(dy) > 3 && drag.current) drag.current.moved = true;
+    // Horizontal drag pans; vertical page scroll stays native (touch-action: pan-y).
+    if (e.pointerType === "mouse" || Math.abs(dx) > Math.abs(dy)) {
+      setView((v) =>
+        clampView({ ...v, x: v.x + dx * scale, y: v.y + (e.pointerType === "mouse" ? dy * scale : 0) }),
+      );
+    }
+  };
+  const endPointer = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0) {
+      setTimeout(() => (drag.current = null), 50);
+    }
+  };
+  const wasDrag = () => !!drag.current?.moved;
+
+  const popupStyle: React.CSSProperties | undefined = selected
+    ? {
+        left: `${Math.min(72, Math.max(4, ((selected.x * view.k + view.x + MAP_W / 2 - MAP_W / 2) / MAP_W) * 100 - 14))}%`,
+        top: `${Math.max(3, (selected.y / MAP_H) * 100 - 34)}%`,
+      }
+    : undefined;
+
+  return (
+    <div className="kmap">
+      <div className="kmap-toolbar">
+        <div className="kmap-stats" aria-label="إحصائيات المدونة">
+          <div><b>{articles.length}</b><span>مقال منشور</span></div>
+          <div><b>{categories.length}</b><span>أقسام رئيسية</span></div>
+          <div><b>{articles.filter((a) => a.featured).length}</b><span>مقالات مميزة</span></div>
+        </div>
+        <form
+          className="kmap-search"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const first = stars.find(matches);
+            if (first) setSelected(first);
+          }}
+        >
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ابحث عن مقال، موضوع، أو مهارة…"
+            aria-label="بحث في خريطة المعرفة"
+          />
+          <button type="submit">بحث</button>
+        </form>
+      </div>
+      {matchCount !== null && (
+        <p className="kmap-match" role="status">
+          {matchCount === 0
+            ? "لا توجد نجوم مطابقة لبحثك، جرّب كلمة أخرى."
+            : `وجدنا ${matchCount} ${matchCount === 1 ? "نجمة مطابقة" : "نجوم مطابقة"} مضيئة في الخريطة.`}
+        </p>
+      )}
+
+      <div className="kmap-stage" ref={wrapRef}>
+        <svg
+          className="kmap-svg"
+          viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+          role="img"
+          aria-label="خريطة تفاعلية لأقسام ومقالات أفق المعرفة"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endPointer}
+          onPointerCancel={endPointer}
+          onWheel={(e) => {
+            if (e.ctrlKey || e.metaKey) {
+              e.preventDefault();
+              zoomBy(e.deltaY < 0 ? 1.12 : 0.9);
+            }
+          }}
+        >
+          <defs>
+            <radialGradient id="kmap-sky" cx="50%" cy="38%" r="85%">
+              <stop offset="0%" stopColor="#10394f" />
+              <stop offset="55%" stopColor="#0a2a3d" />
+              <stop offset="100%" stopColor="#061a28" />
+            </radialGradient>
+            {nodes.map((n) => (
+              <radialGradient key={n.id} id={`glow-${n.id}`}>
+                <stop offset="0%" stopColor={n.color} stopOpacity="0.55" />
+                <stop offset="100%" stopColor={n.color} stopOpacity="0" />
+              </radialGradient>
+            ))}
+          </defs>
+          <rect width={MAP_W} height={MAP_H} fill="url(#kmap-sky)" />
+          {bg.map((s, i) => (
+            <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#cfe8f2" opacity={s.o} className="kmap-bgstar" style={{ animationDelay: `${(i % 7) * 0.6}s` }} />
+          ))}
+          <g transform={`translate(${MAP_W / 2 + view.x} ${MAP_H / 2 + view.y}) scale(${view.k}) translate(${-MAP_W / 2} ${-MAP_H / 2})`}>
+            {links.map((l) => {
+              const star = stars.find((s) => `cat-${s.slug}` === l.key);
+              const off = star ? dimmed(star) : filter !== "all";
+              return (
+                <line
+                  key={l.key}
+                  x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2}
+                  stroke={l.color}
+                  strokeWidth={l.cross ? 1 : 1.1}
+                  strokeDasharray={l.cross ? "4 6" : undefined}
+                  opacity={off ? 0.05 : l.cross ? 0.4 : 0.34}
+                />
+              );
+            })}
+
+            {stars.map((s) => {
+              const off = dimmed(s);
+              const isSel = selected?.slug === s.slug;
+              return (
+                <g
+                  key={s.slug}
+                  className="kmap-star"
+                  opacity={off ? 0.14 : 1}
+                  onClick={() => !wasDrag() && setSelected(s)}
+                  role="button"
+                  aria-label={s.title}
+                  tabIndex={0}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelected(s)}
+                >
+                  <circle cx={s.x} cy={s.y} r={26} fill="transparent" />
+                  <circle cx={s.x} cy={s.y} r={s.r * 2.6} fill={s.color} opacity={isSel ? 0.4 : 0.16} />
+                  {isSel && <circle cx={s.x} cy={s.y} r={s.r + 9} fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 5" className="kmap-selring" />}
+                  <circle cx={s.x} cy={s.y} r={s.r} fill={s.color} stroke="#eaf6ff" strokeWidth={s.featured ? 2 : 1.2} className="kmap-starcore" />
+                  <circle cx={s.x} cy={s.y} r={s.r * 0.38} fill="#ffffff" />
+                </g>
+              );
+            })}
+
+            {nodes.map((n) => {
+              const off = filter !== "all" && filter !== n.id;
+              return (
+                <g
+                  key={n.id}
+                  className="kmap-node"
+                  opacity={off ? 0.3 : 1}
+                  onClick={() => {
+                    if (wasDrag()) return;
+                    setFilter(filter === n.id ? "all" : n.id);
+                    setSelected(null);
+                  }}
+                  role="button"
+                  aria-label={`${n.name}، ${n.count} مقالات`}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      setFilter(filter === n.id ? "all" : n.id);
+                    }
+                  }}
+                >
+                  <circle cx={n.x} cy={n.y} r={86} fill={`url(#glow-${n.id})`} />
+                  <circle cx={n.x} cy={n.y} r={42} fill="rgba(6,26,40,.82)" stroke={n.color} strokeWidth="2.4" />
+                  <circle cx={n.x} cy={n.y} r={35} fill="none" stroke={n.color} strokeWidth="1" opacity="0.55" />
+                  <g transform={`translate(${n.x} ${n.y})`} color={n.color} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                    {ICONS[n.id] || ICONS.discover}
+                  </g>
+                  <g transform={`translate(${n.x} ${n.y + 58})`}>
+                    <rect x="-78" y="0" width="156" height="52" rx="13" fill="rgba(6,26,40,.88)" stroke={n.color} strokeWidth="1.3" />
+                    <text y="23" textAnchor="middle" fill="#ffffff" fontSize="19" fontWeight="700">{n.name}</text>
+                    <text y="43" textAnchor="middle" fill="#c9dde6" fontSize="14">
+                      {n.count} {n.count === 1 ? "مقال" : "مقالات"}
+                    </text>
+                  </g>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+
+        <div className={`kmap-legend${legendOpen ? " open" : ""}`}>
+          <button
+            className="kmap-legend-head"
+            onClick={() => setLegendOpen(!legendOpen)}
+            aria-expanded={legendOpen}
+          >
+            🗺️ مفتاح الخريطة
+          </button>
+          <div className="kmap-legend-body">
+            {nodes.map((n) => (
+              <div key={n.id} className="kmap-legend-row">
+                <span className="kmap-dot" style={{ background: n.color }} />
+                {n.name}
+              </div>
+            ))}
+            <hr />
+            <div className="kmap-legend-row"><span className="kmap-dot white" /> مقال</div>
+            <div className="kmap-legend-row"><span className="kmap-ring" /> مقال محدد</div>
+            <div className="kmap-legend-row"><span className="kmap-dash" /> رابط بين مقالات</div>
+            <p>الخطوط المتقطعة تربط المقالات ذات الصلة عبر الأقسام.</p>
+          </div>
+        </div>
+
+        <div className="kmap-zoom" aria-label="أدوات التكبير">
+          <button onClick={() => zoomBy(1.25)} aria-label="تكبير">+</button>
+          <button onClick={() => zoomBy(0.8)} aria-label="تصغير">−</button>
+          <button onClick={resetView} aria-label="إعادة ضبط العرض">◎</button>
+        </div>
+
+        <p className="kmap-hint">👆 اسحب للاستكشاف • انقر على أي نجمة لقراءة المقال</p>
+
+        {selected && (
+          <article className="kmap-popup" style={popupStyle} aria-live="polite">
+            <button className="kmap-popup-close" onClick={() => setSelected(null)} aria-label="إغلاق">
+              ✕
+            </button>
+            <span
+              className="kmap-popup-badge"
+              style={{ background: `${selected.color}26`, color: "#7a5410" }}
+            >
+              ● {selected.categoryName}
+            </span>
+            <h3>{selected.title}</h3>
+            <p>{selected.excerpt}</p>
+            <div className="kmap-popup-meta">
+              <time dateTime={selected.publishedAt}>📅 {formatDate(selected.publishedAt)}</time>
+              {selected.featured && <span>⭐ مقال مميز</span>}
+            </div>
+            <Link className="kmap-popup-btn" href={`/articles/${selected.slug}`}>
+              اقرأ المقال ←
+            </Link>
+          </article>
+        )}
+      </div>
+
+      <div className="kmap-chips" role="tablist" aria-label="تصفية حسب القسم">
+        <button
+          className={filter === "all" ? "active gold" : ""}
+          onClick={() => setFilter("all")}
+          role="tab"
+          aria-selected={filter === "all"}
+        >
+          الكل
+        </button>
+        {nodes.map((n) => (
+          <button
+            key={n.id}
+            className={filter === n.id ? "active" : ""}
+            style={filter === n.id ? { borderColor: n.color, color: "#fff", background: `${n.color}33` } : undefined}
+            onClick={() => setFilter(filter === n.id ? "all" : n.id)}
+            role="tab"
+            aria-selected={filter === n.id}
+          >
+            <span className="kmap-dot" style={{ background: n.color }} />
+            {n.name}
+          </button>
+        ))}
+      </div>
+
+      {filter !== "all" && (
+        <p className="kmap-filter-note">
+          تعرض الخريطة نجوم «{nodes.find((n) => n.id === filter)?.name}» مضيئة،{" "}
+          <Link href={`/categories/${nodes.find((n) => n.id === filter)?.slug}`}>
+            أو تصفح القسم كاملًا ←
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}

@@ -94,6 +94,25 @@ export default async function HomePage() {
           </div>
         </section>
 
+        <section className="kmap-teaser" aria-label="خريطة المعرفة">
+          <div className="kmap-teaser-stars" aria-hidden="true">
+            {categories.map((c, i) => (
+              <span key={c.id} className={`kmap-teaser-star s${i}`} />
+            ))}
+          </div>
+          <span className="kmap-badge">✦ جديد في المدونة</span>
+          <h2>
+            خريطة <span className="gold">المعرفة</span>
+          </h2>
+          <p>
+            مقالاتنا صارت نجومًا في سماء واحدة: كل قسم نجمة كبيرة، وكل مقال
+            نجمة مضيئة. ادخل الخريطة وانقر على أي نجمة لتقرأ مقالها.
+          </p>
+          <Link className="btn gold" href="/map">
+            استكشف الخريطة ←
+          </Link>
+        </section>
+
         {featuredMain && (
           <section className="section">
             <div className="section-head">
