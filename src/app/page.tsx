@@ -6,6 +6,7 @@ import {
 } from "@/lib/store";
 import { ArticleCard, categoryStyle, formatDate } from "@/components/ui";
 import { IdeaBanner } from "@/components/client";
+import KnowledgeMap from "@/components/knowledge-map";
 
 export default async function HomePage() {
   const [settings, categories, articles] = await Promise.all([
@@ -94,23 +95,36 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="kmap-teaser" aria-label="خريطة المعرفة">
-          <div className="kmap-teaser-stars" aria-hidden="true">
-            {categories.map((c, i) => (
-              <span key={c.id} className={`kmap-teaser-star s${i}`} />
-            ))}
+        <section className="kmap-home-section" aria-label="خريطة المعرفة">
+          <div className="kmap-home-head">
+            <div>
+              <span className="kmap-badge">✦ تصفح تفاعلي للمحتوى</span>
+              <h2>
+                خريطة <span className="gold">المعرفة</span>
+              </h2>
+              <p>
+                مقالاتنا صارت نجومًا في سماء واحدة: كل قسم نجمة كبيرة، وكل
+                مقال نجمة مضيئة. انقر على أي نجمة لتقرأ مقالها، دون أن
+                تغادر الصفحة الرئيسية.
+              </p>
+            </div>
+            <Link className="btn gold kmap-home-full-link" href="/map">
+              افتح الخريطة كاملة ←
+            </Link>
           </div>
-          <span className="kmap-badge">✦ جديد في المدونة</span>
-          <h2>
-            خريطة <span className="gold">المعرفة</span>
-          </h2>
-          <p>
-            مقالاتنا صارت نجومًا في سماء واحدة: كل قسم نجمة كبيرة، وكل مقال
-            نجمة مضيئة. ادخل الخريطة وانقر على أي نجمة لتقرأ مقالها.
-          </p>
-          <Link className="btn gold" href="/map">
-            استكشف الخريطة ←
-          </Link>
+          <KnowledgeMap
+            variant="home"
+            categories={categories.map((c) => ({ id: c.id, slug: c.slug, name: c.name }))}
+            articles={articles.map((a) => ({
+              slug: a.slug,
+              title: a.title,
+              excerpt: a.excerpt,
+              categoryId: a.categoryId,
+              keywords: a.keywords,
+              featured: a.featured,
+              publishedAt: a.publishedAt,
+            }))}
+          />
         </section>
 
         {featuredMain && (

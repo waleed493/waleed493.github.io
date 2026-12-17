@@ -60,10 +60,16 @@ function formatDate(iso: string) {
 export default function KnowledgeMap({
   categories,
   articles,
+  variant = "full",
 }: {
   categories: MapCategoryInput[];
   articles: MapArticleInput[];
+  /** "home" embeds the same interactive map on the home page, compactly:
+      no stats/search toolbar (the hero already has both), responsive sizing. */
+  variant?: "full" | "home";
 }) {
+  const home = variant === "home";
+  const idPrefix = home ? "kmap-home" : "kmap";
   const { nodes, stars, links } = useMemo(
     () => buildMapData(categories, articles),
     [categories, articles],
@@ -151,7 +157,8 @@ export default function KnowledgeMap({
     : undefined;
 
   return (
-    <div className="kmap">
+    <div className={`kmap kmap-${variant}${selected ? " has-selected" : ""}`}>
+      {!home && (
       <div className="kmap-toolbar">
         <div className="kmap-stats" aria-label="إحصائيات المدونة">
           <div><b>{articles.length}</b><span>مقال منشور</span></div>
@@ -176,6 +183,7 @@ export default function KnowledgeMap({
           <button type="submit">بحث</button>
         </form>
       </div>
+      )}
       {matchCount !== null && (
         <p className="kmap-match" role="status">
           {matchCount === 0
@@ -202,19 +210,19 @@ export default function KnowledgeMap({
           }}
         >
           <defs>
-            <radialGradient id="kmap-sky" cx="50%" cy="38%" r="85%">
+            <radialGradient id={`${idPrefix}-sky`} cx="50%" cy="38%" r="85%">
               <stop offset="0%" stopColor="#10394f" />
               <stop offset="55%" stopColor="#0a2a3d" />
               <stop offset="100%" stopColor="#061a28" />
             </radialGradient>
             {nodes.map((n) => (
-              <radialGradient key={n.id} id={`glow-${n.id}`}>
+              <radialGradient key={n.id} id={`${idPrefix}-glow-${n.id}`}>
                 <stop offset="0%" stopColor={n.color} stopOpacity="0.55" />
                 <stop offset="100%" stopColor={n.color} stopOpacity="0" />
               </radialGradient>
             ))}
           </defs>
-          <rect width={MAP_W} height={MAP_H} fill="url(#kmap-sky)" />
+          <rect width={MAP_W} height={MAP_H} fill={`url(#${idPrefix}-sky)`} />
           {bg.map((s, i) => (
             <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#cfe8f2" opacity={s.o} className="kmap-bgstar" style={{ animationDelay: `${(i % 7) * 0.6}s` }} />
           ))}
@@ -241,6 +249,7 @@ export default function KnowledgeMap({
                 <g
                   key={s.slug}
                   className="kmap-star"
+                  style={{ transformOrigin: `${s.x}px ${s.y}px` }}
                   opacity={off ? 0.14 : 1}
                   onClick={() => !wasDrag() && setSelected(s)}
                   role="button"
@@ -248,7 +257,7 @@ export default function KnowledgeMap({
                   tabIndex={0}
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelected(s)}
                 >
-                  <circle cx={s.x} cy={s.y} r={26} fill="transparent" />
+                  <circle className="kmap-hit" cx={s.x} cy={s.y} r={26} fill="transparent" />
                   <circle cx={s.x} cy={s.y} r={s.r * 2.6} fill={s.color} opacity={isSel ? 0.4 : 0.16} />
                   {isSel && <circle cx={s.x} cy={s.y} r={s.r + 9} fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 5" className="kmap-selring" />}
                   <circle cx={s.x} cy={s.y} r={s.r} fill={s.color} stroke="#eaf6ff" strokeWidth={s.featured ? 2 : 1.2} className="kmap-starcore" />
@@ -263,6 +272,7 @@ export default function KnowledgeMap({
                 <g
                   key={n.id}
                   className="kmap-node"
+                  style={{ transformOrigin: `${n.x}px ${n.y + 34}px` }}
                   opacity={off ? 0.3 : 1}
                   onClick={() => {
                     if (wasDrag()) return;
@@ -278,7 +288,7 @@ export default function KnowledgeMap({
                     }
                   }}
                 >
-                  <circle cx={n.x} cy={n.y} r={86} fill={`url(#glow-${n.id})`} />
+                  <circle cx={n.x} cy={n.y} r={86} fill={`url(#${idPrefix}-glow-${n.id})`} />
                   <circle cx={n.x} cy={n.y} r={42} fill="rgba(6,26,40,.82)" stroke={n.color} strokeWidth="2.4" />
                   <circle cx={n.x} cy={n.y} r={35} fill="none" stroke={n.color} strokeWidth="1" opacity="0.55" />
                   <g transform={`translate(${n.x} ${n.y})`} color={n.color} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
