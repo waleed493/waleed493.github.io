@@ -371,4 +371,5 @@ img { max-width: 100%; display: block; }
 .admin-toolbar button { font: inherit; font-weight: 700; font-size: .86rem; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--deep); padding: 5px 13px; border-radius: 9px; }
 .admin-toolbar button:hover { border-color: var(--brand2); color: var(--brand); }
 .admin-hint { color: var(--muted); font-size: .9rem; }
+.admin-link-btn { font: inherit; font-weight: 700; cursor: pointer; border: 0; background: none; padding: 0; color: var(--brand); text-decoration: underline; }
 @media (max-width: 680px) { .admin-row { grid-template-columns: 1fr; } .admin-card { padding: 18px; } }

@@ -3,7 +3,8 @@
 /**
  * Private admin dashboard for «أفق المعرفة» (route /admin, not linked from
  * the public site, noindex). Static hosting has no server, so the owner
- * signs in with a GitHub fine-grained token that stays in his browser and
+ * signs in with a username + password he chooses; his GitHub token is
+ * encrypted with that password in his browser (see lib/admin-auth) and
  * all reads/writes go to the GitHub Contents API on branch main. Every
  * save is a commit; the deploy workflow rebuilds the public site.
  */
@@ -19,6 +20,14 @@ import {
   slugify,
   validateToken,
 } from "@/lib/admin-github";
+import {
+  AuthError,
+  clearStoredAuth,
+  decryptToken,
+  encryptToken,
+  loadStoredAuth,
+  saveStoredAuth,
+} from "@/lib/admin-auth";
 
 const TOKEN_KEY = "ofoq-admin-token";
 const SAVED_MSG =
@@ -40,6 +49,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 export default function AdminDashboard() {
   const [token, setToken] = useState("");
   const [login, setLogin] = useState("");
+  const [hasAuth, setHasAuth] = useState(false);
   const [booting, setBooting] = useState(true);
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<View>("dashboard");
@@ -55,7 +65,10 @@ export default function AdminDashboard() {
   const showError = (e: unknown) =>
     setMsg({
       kind: "err",
-      text: e instanceof AdminError ? e.message : "حدث خطأ غير متوقع. حاول مرة أخرى.",
+      text:
+        e instanceof AdminError || e instanceof AuthError
+          ? e.message
+          : "حدث خطأ غير متوقع. حاول مرة أخرى.",
     });
 
   const loadAll = useCallback(async (tok: string) => {
@@ -81,47 +94,94 @@ export default function AdminDashboard() {
     setSettings({ data: sets.data, sha: sets.sha });
   }, []);
 
-  const signIn = useCallback(
-    async (tok: string, remember: boolean) => {
-      setBusy(true);
-      setMsg(null);
+  /** Validate token, load content, open dashboard, keep token for session. */
+  const openDashboard = useCallback(
+    async (tok: string) => {
+      const user = await validateToken(tok);
+      await loadAll(tok);
+      setToken(tok);
+      setLogin(user.login);
       try {
-        const user = await validateToken(tok);
-        await loadAll(tok);
-        setToken(tok);
-        setLogin(user.login);
-        try {
-          if (remember) localStorage.setItem(TOKEN_KEY, tok);
-          else sessionStorage.setItem(TOKEN_KEY, tok);
-        } catch {
-          /* storage unavailable; token lives in memory for this visit */
-        }
-      } catch (e) {
-        showError(e);
-        throw e;
-      } finally {
-        setBusy(false);
+        sessionStorage.setItem(TOKEN_KEY, tok);
+      } catch {
+        /* storage unavailable; token lives in memory for this visit */
       }
     },
     [loadAll],
   );
 
+  const withBusy = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await fn();
+    } catch (e) {
+      showError(e);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** First-time setup: validate token, encrypt it under the password. */
+  const setup = (username: string, password: string, tok: string) =>
+    withBusy(async () => {
+      await validateToken(tok);
+      const stored = await encryptToken(username.trim(), password, tok);
+      saveStoredAuth(stored);
+      setHasAuth(true);
+      await openDashboard(tok);
+    });
+
+  /** Returning login: decrypt token with username + password, validate. */
+  const passwordLogin = (username: string, password: string) =>
+    withBusy(async () => {
+      const stored = loadStoredAuth();
+      if (!stored) {
+        setHasAuth(false);
+        throw new AuthError("لا توجد بيانات دخول محفوظة على هذا الجهاز. أكمل الإعداد أولًا.");
+      }
+      const tok = await decryptToken(stored, username, password);
+      try {
+        await openDashboard(tok);
+      } catch (e) {
+        if (e instanceof AdminError && e.status === 401) {
+          throw new AuthError(
+            "رمز GitHub المحفوظ لم يعد صالحًا (ربما انتهت صلاحيته). اختر «إعداد جديد / نسيت كلمة المرور» وأنشئ رمزًا جديدًا.",
+          );
+        }
+        throw e;
+      }
+    });
+
+  const resetAuth = () => {
+    if (
+      !window.confirm(
+        "سيتم حذف بيانات الدخول المحفوظة على هذا الجهاز، وستحتاج لإدخال رمز GitHub من جديد. متابعة؟",
+      )
+    )
+      return;
+    clearStoredAuth();
+    setHasAuth(false);
+    setMsg(null);
+  };
+
   useEffect(() => {
     (async () => {
+      setHasAuth(!!loadStoredAuth());
       let saved = "";
       try {
-        saved =
-          sessionStorage.getItem(TOKEN_KEY) || localStorage.getItem(TOKEN_KEY) || "";
+        saved = sessionStorage.getItem(TOKEN_KEY) || "";
+        // Remove any plaintext token saved by the previous login version.
+        localStorage.removeItem(TOKEN_KEY);
       } catch {
         saved = "";
       }
       if (saved) {
         try {
-          await signIn(saved, false);
+          await openDashboard(saved);
         } catch {
           try {
             sessionStorage.removeItem(TOKEN_KEY);
-            localStorage.removeItem(TOKEN_KEY);
           } catch {
             /* ignore */
           }
@@ -129,12 +189,11 @@ export default function AdminDashboard() {
       }
       setBooting(false);
     })();
-  }, [signIn]);
+  }, [openDashboard]);
 
   const logout = () => {
     try {
       sessionStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(TOKEN_KEY);
     } catch {
       /* ignore */
     }
@@ -146,6 +205,29 @@ export default function AdminDashboard() {
     setSettings(null);
     setEditing(null);
     setMsg(null);
+  };
+
+  /** Change password: verify current by decrypting, re-encrypt token. */
+  const changePassword = (current: string, next: string) =>
+    withBusy(async () => {
+      const stored = loadStoredAuth();
+      if (!stored) throw new AuthError("لا توجد بيانات دخول محفوظة على هذا الجهاز.");
+      const tok = await decryptToken(stored, stored.username, current);
+      if (tok !== token) throw new AuthError("كلمة المرور الحالية غير صحيحة.");
+      saveStoredAuth(await encryptToken(stored.username, next, tok));
+      setMsg({ kind: "ok", text: "تم تغيير كلمة المرور بنجاح." });
+    });
+
+  const deleteDeviceData = () => {
+    if (
+      !window.confirm(
+        "سيتم حذف بيانات الدخول المشفرة من هذا الجهاز وتسجيل خروجك. ستحتاج لإعداد الدخول من جديد برمز GitHub. متابعة؟",
+      )
+    )
+      return;
+    clearStoredAuth();
+    setHasAuth(false);
+    logout();
   };
 
   /** Run a save operation with busy state + standard success message. */
@@ -180,13 +262,10 @@ export default function AdminDashboard() {
       <LoginScreen
         busy={busy}
         msg={msg}
-        onLogin={async (tok, remember) => {
-          try {
-            await signIn(tok, remember);
-          } catch {
-            /* error already shown */
-          }
-        }}
+        hasAuth={hasAuth}
+        onSetup={setup}
+        onLogin={passwordLogin}
+        onReset={resetAuth}
       />
     );
   }
@@ -257,6 +336,11 @@ export default function AdminDashboard() {
               + مقال جديد
             </button>
           </div>
+          <AccountSecurity
+            busy={busy}
+            onChangePassword={changePassword}
+            onDeleteDeviceData={deleteDeviceData}
+          />
         </div>
       )}
 
@@ -415,82 +499,252 @@ export default function AdminDashboard() {
 function LoginScreen({
   busy,
   msg,
+  hasAuth,
+  onSetup,
   onLogin,
+  onReset,
 }: {
   busy: boolean;
   msg: { kind: "ok" | "err"; text: string } | null;
-  onLogin: (token: string, remember: boolean) => void;
+  hasAuth: boolean;
+  onSetup: (username: string, password: string, token: string) => void;
+  onLogin: (username: string, password: string) => void;
+  onReset: () => void;
 }) {
-  const [value, setValue] = useState("");
-  const [remember, setRemember] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [tokenValue, setTokenValue] = useState("");
+  const [localErr, setLocalErr] = useState("");
+
+  const submitSetup = () => {
+    if (username.trim().length < 3) {
+      setLocalErr("اختر اسم مستخدم من 3 أحرف على الأقل.");
+      return;
+    }
+    if (password.length < 8) {
+      setLocalErr("اختر كلمة مرور قوية من 8 أحرف على الأقل.");
+      return;
+    }
+    if (password !== confirm) {
+      setLocalErr("كلمتا المرور غير متطابقتين.");
+      return;
+    }
+    setLocalErr("");
+    onSetup(username, password, tokenValue.trim());
+  };
+
+  const submitLogin = () => {
+    setLocalErr("");
+    onLogin(username, password);
+  };
+
   return (
     <div className="admin-shell">
       <div className="admin-card admin-login">
         <h1>لوحة تحكم أفق المعرفة</h1>
-        <p>
-          هذه اللوحة خاصة بصاحب الموقع فقط. سجّل دخولك برمز GitHub الخاص بك،
-          وسيبقى الرمز في متصفحك فقط ولا يُرسل لأي جهة غير GitHub.
-        </p>
+        {hasAuth ? (
+          <p>هذه اللوحة خاصة بصاحب الموقع فقط. سجّل دخولك باسم المستخدم وكلمة المرور.</p>
+        ) : (
+          <p>
+            هذه اللوحة خاصة بصاحب الموقع فقط. في أول مرة اختر اسم مستخدم وكلمة
+            مرور، والصق رمز GitHub مرة واحدة فقط؛ بعدها تدخل باسمك وكلمة المرور.
+          </p>
+        )}
         {msg && <div className={`admin-msg ${msg.kind}`}>{msg.text}</div>}
-        <h3>كيف تنشئ الرمز؟ (مرة واحدة)</h3>
-        <ol>
-          <li>
-            افتح{" "}
-            <a
-              href="https://github.com/settings/personal-access-tokens/new"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "var(--brand)", fontWeight: 700 }}
-            >
-              github.com/settings/personal-access-tokens/new
-            </a>{" "}
-            وسجّل دخولك بحسابك.
-          </li>
-          <li>اكتب اسمًا للرمز مثل <code>ofoq-admin</code> واختر مدة صلاحية تناسبك.</li>
-          <li>
-            عند <b>Repository access</b> اختر <b>Only select repositories</b> ثم اختر
-            مستودع <code>waleed493.github.io</code> فقط.
-          </li>
-          <li>
-            عند <b>Permissions</b> ثم <b>Repository permissions</b> اجعل{" "}
-            <b>Contents</b> على <b>Read and write</b>.
-          </li>
-          <li>اضغط <b>Generate token</b> وانسخ الرمز والصقه في الخانة تحت. لا تشاركه مع أحد.</li>
-        </ol>
+        {localErr && <div className="admin-msg err">{localErr}</div>}
+
         <label className="admin-field">
-          <span>رمز GitHub</span>
+          <span>اسم المستخدم</span>
+          <input
+            type="text"
+            autoComplete="username"
+            placeholder="مثال: waleed"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </label>
+        <label className="admin-field">
+          <span>كلمة المرور</span>
           <input
             type="password"
-            dir="ltr"
-            autoComplete="off"
-            placeholder="github_pat_…"
-            value={value}
-            onChange={(e) => setValue(e.target.value)}
+            autoComplete={hasAuth ? "current-password" : "new-password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && value.trim()) onLogin(value.trim(), remember);
+              if (e.key === "Enter" && hasAuth && username.trim() && password) submitLogin();
             }}
           />
         </label>
-        <label className="admin-check">
-          <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => setRemember(e.target.checked)}
-          />
-          تذكّرني على هذا الجهاز (يُحفظ الرمز في المتصفح)
-        </label>
-        <button
-          className="admin-btn"
-          disabled={busy || !value.trim()}
-          onClick={() => onLogin(value.trim(), remember)}
-        >
-          {busy ? "جارٍ التحقق…" : "تسجيل الدخول"}
-        </button>
-        <p className="admin-hint" style={{ marginTop: 14 }}>
-          بدون تفعيل «تذكّرني» يُحفظ الرمز لجلسة المتصفح الحالية فقط ويُمسح عند
-          إغلاقها. تسجيل الخروج يمسحه فورًا في الحالتين.
-        </p>
+
+        {hasAuth ? (
+          <>
+            <button
+              className="admin-btn"
+              disabled={busy || !username.trim() || !password}
+              onClick={submitLogin}
+            >
+              {busy ? "جارٍ التحقق…" : "تسجيل الدخول"}
+            </button>
+            <p className="admin-hint" style={{ marginTop: 16 }}>
+              <button
+                type="button"
+                className="admin-link-btn"
+                onClick={onReset}
+                disabled={busy}
+              >
+                إعداد جديد / نسيت كلمة المرور
+              </button>
+            </p>
+          </>
+        ) : (
+          <>
+            <label className="admin-field">
+              <span>تأكيد كلمة المرور</span>
+              <input
+                type="password"
+                autoComplete="new-password"
+                value={confirm}
+                onChange={(e) => setConfirm(e.target.value)}
+              />
+            </label>
+            <h3>رمز GitHub (مرة واحدة فقط)</h3>
+            <ol>
+              <li>
+                افتح{" "}
+                <a
+                  href="https://github.com/settings/personal-access-tokens/new"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "var(--brand)", fontWeight: 700 }}
+                >
+                  github.com/settings/personal-access-tokens/new
+                </a>{" "}
+                وسجّل دخولك بحسابك.
+              </li>
+              <li>اكتب اسمًا للرمز مثل <code>ofoq-admin</code> واختر مدة صلاحية تناسبك.</li>
+              <li>
+                عند <b>Repository access</b> اختر <b>Only select repositories</b> ثم اختر
+                مستودع <code>waleed493.github.io</code> فقط.
+              </li>
+              <li>
+                عند <b>Permissions</b> ثم <b>Repository permissions</b> اجعل{" "}
+                <b>Contents</b> على <b>Read and write</b>.
+              </li>
+              <li>اضغط <b>Generate token</b> وانسخ الرمز والصقه في الخانة تحت. لا تشاركه مع أحد.</li>
+            </ol>
+            <label className="admin-field">
+              <span>رمز GitHub</span>
+              <input
+                type="password"
+                dir="ltr"
+                autoComplete="off"
+                placeholder="github_pat_…"
+                value={tokenValue}
+                onChange={(e) => setTokenValue(e.target.value)}
+              />
+            </label>
+            <button
+              className="admin-btn"
+              disabled={busy || !username.trim() || !password || !confirm || !tokenValue.trim()}
+              onClick={submitSetup}
+            >
+              {busy ? "جارٍ الإعداد…" : "حفظ الدخول وفتح اللوحة"}
+            </button>
+            <div className="admin-hint" style={{ marginTop: 16 }}>
+              <p><b>ملاحظات الأمان:</b></p>
+              <ul>
+                <li>كلمة المرور لا تُحفظ ولا تُرسل لأي جهة؛ تُستخدم فقط لفك تشفير الرمز على جهازك.</li>
+                <li>رمز GitHub يُشفَّر بكلمة مرورك ويُحفظ مشفرًا في هذا المتصفح فقط.</li>
+                <li>من يملك جهازك ويعرف كلمة مرورك يقدر يدخل اللوحة، فاختر كلمة مرور قوية ولا تشاركها.</li>
+                <li>الإعداد خاص بهذا الجهاز والمتصفح؛ على جهاز جديد تعيد الإعداد مرة واحدة.</li>
+              </ul>
+            </div>
+          </>
+        )}
       </div>
+    </div>
+  );
+}
+
+function AccountSecurity({
+  busy,
+  onChangePassword,
+  onDeleteDeviceData,
+}: {
+  busy: boolean;
+  onChangePassword: (current: string, next: string) => void;
+  onDeleteDeviceData: () => void;
+}) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [err, setErr] = useState("");
+
+  const submit = () => {
+    if (next.length < 8) {
+      setErr("اختر كلمة مرور جديدة قوية من 8 أحرف على الأقل.");
+      return;
+    }
+    if (next !== confirm) {
+      setErr("كلمتا المرور الجديدتان غير متطابقتين.");
+      return;
+    }
+    setErr("");
+    onChangePassword(current, next);
+    setCurrent("");
+    setNext("");
+    setConfirm("");
+  };
+
+  return (
+    <div style={{ marginTop: 28, borderTop: "1px solid var(--line)", paddingTop: 20 }}>
+      <h3 style={{ marginTop: 0 }}>أمان الدخول على هذا الجهاز</h3>
+      {err && <div className="admin-msg err">{err}</div>}
+      <label className="admin-field">
+        <span>كلمة المرور الحالية</span>
+        <input
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+        />
+      </label>
+      <label className="admin-field">
+        <span>كلمة المرور الجديدة</span>
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+        />
+      </label>
+      <label className="admin-field">
+        <span>تأكيد كلمة المرور الجديدة</span>
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+        />
+      </label>
+      <div className="admin-actions">
+        <button
+          className="admin-btn ghost"
+          disabled={busy || !current || !next || !confirm}
+          onClick={submit}
+        >
+          تغيير كلمة المرور
+        </button>
+        <button className="admin-btn danger" disabled={busy} onClick={onDeleteDeviceData}>
+          حذف بيانات الدخول من هذا الجهاز
+        </button>
+      </div>
+      <p className="admin-hint">
+        تسجيل الخروج ينهي الجلسة الحالية فقط، وتبقى بيانات الدخول المشفرة على
+        هذا الجهاز لتدخل باسمك وكلمة مرورك. حذف بيانات الدخول يمسحها نهائيًا
+        من هذا الجهاز.
+      </p>
     </div>
   );
 }
