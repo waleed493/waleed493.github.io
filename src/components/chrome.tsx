@@ -1,3 +1,11 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
+/**
+ * Public header/footer wrapper. The private /admin dashboard renders
+ * without the public chrome and is not linked from anywhere on the site.
+ */
 export default function Chrome({
   header,
   footer,
@@ -7,6 +15,10 @@ export default function Chrome({
   footer: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) {
+    return <main>{children}</main>;
+  }
   return (
     <>
       {header}
