@@ -2,7 +2,7 @@
   "id": "slam",
   "slug": "slam",
   "title": "سلام",
-  "excerpt": "",
+  "excerpt": "كيف حال",
   "content": "بب",
   "categoryId": "tech",
   "image": "/covers/tech.svg",
@@ -11,5 +11,5 @@
   "status": "published",
   "publishedAt": "2026-12-17T09:00:00.000Z",
   "createdAt": "2026-12-17T10:21:57.473Z",
-  "updatedAt": "2026-12-17T10:24:04.878Z"
+  "updatedAt": "2026-12-17T10:26:28.444Z"
 }
