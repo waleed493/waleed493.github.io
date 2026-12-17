@@ -169,11 +169,77 @@ export function buildMapData(
 }
 
 /** Background decorative stars, deterministic. */
-export function backgroundStars(count = 140): { x: number; y: number; r: number; o: number }[] {
+export function backgroundStars(count = 240): { x: number; y: number; r: number; o: number }[] {
   return Array.from({ length: count }, (_, i) => ({
     x: seeded(`bg-x-${i}`) * MAP_W,
     y: seeded(`bg-y-${i}`) * MAP_H,
-    r: 0.6 + seeded(`bg-r-${i}`) * 1.5,
-    o: 0.25 + seeded(`bg-o-${i}`) * 0.65,
+    r: 0.5 + seeded(`bg-r-${i}`) * 1.9,
+    o: 0.2 + seeded(`bg-o-${i}`) * 0.75,
   }));
+}
+
+export interface DecorativePoint { x: number; y: number; r: number; color: string; o: number }
+export interface DecorativeLine { x1: number; y1: number; x2: number; y2: number; color: string; o: number }
+
+/**
+ * Dense decorative constellation filling the map like the mockup, so the
+ * sky looks rich even with few real articles. Purely decorative: tiny,
+ * faint, unlabeled, non-interactive. Deterministic across builds.
+ * ~60% of points cluster around the five category anchors (tinted with
+ * the category color), the rest spread across the whole sky.
+ */
+export function decorativeConstellation(count = 140): {
+  points: DecorativePoint[];
+  lines: DecorativeLine[];
+} {
+  const anchors = Object.entries(CATEGORY_POSITIONS).map(([id, p]) => ({
+    ...p,
+    color: MAP_CATEGORY_COLORS[id],
+  }));
+  const points: DecorativePoint[] = Array.from({ length: count }, (_, i) => {
+    const clustered = seeded(`dec-kind-${i}`) < 0.62;
+    if (clustered) {
+      const a = anchors[Math.floor(seeded(`dec-anchor-${i}`) * anchors.length) % anchors.length];
+      const angle = seeded(`dec-ang-${i}`) * Math.PI * 2;
+      const dist = 55 + Math.pow(seeded(`dec-dist-${i}`), 1.4) * 215;
+      return {
+        x: clamp(a.x + Math.cos(angle) * dist * 1.15, 14, MAP_W - 14),
+        y: clamp(a.y + Math.sin(angle) * dist * 0.78, 14, MAP_H - 14),
+        r: 1 + seeded(`dec-r-${i}`) * 2.6,
+        color: a.color,
+        o: 0.35 + seeded(`dec-o-${i}`) * 0.55,
+      };
+    }
+    return {
+      x: 14 + seeded(`dec-x-${i}`) * (MAP_W - 28),
+      y: 14 + seeded(`dec-y-${i}`) * (MAP_H - 28),
+      r: 0.8 + seeded(`dec-r-${i}`) * 1.9,
+      color: seeded(`dec-c-${i}`) < 0.22 ? "#f5bc63" : "#bfe3f2",
+      o: 0.25 + seeded(`dec-o-${i}`) * 0.5,
+    };
+  });
+  // Faint lines joining near neighbours, like background constellations.
+  const lines: DecorativeLine[] = [];
+  for (let i = 0; i < points.length && lines.length < 150; i++) {
+    let best = -1;
+    let bestDist = 165;
+    for (let j = 0; j < i; j++) {
+      const d = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+      if (d > 34 && d < bestDist) { bestDist = d; best = j; }
+    }
+    if (best >= 0) {
+      lines.push({
+        x1: points[i].x, y1: points[i].y,
+        x2: points[best].x, y2: points[best].y,
+        color: points[i].color,
+        o: 0.1 + seeded(`dec-line-${i}`) * 0.16,
+      });
+    }
+  }
+  return { points, lines };
+}
+
+/** Auto-open a featured article popup on load, desktop/tablet only. */
+export function shouldAutoSelectPopup(viewportWidth: number): boolean {
+  return viewportWidth >= 641;
 }

@@ -42,6 +42,8 @@ export default async function CategoryPage({
         </span>
         <h1>{category!.name}</h1>
         <p>{category!.description}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cat-hero" src={category!.image} alt={category!.name} />
       </div>
       <section className="section" style={{ paddingTop: 30 }}>
         <div className="grid">

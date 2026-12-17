@@ -12,6 +12,31 @@ import type { Article, Category, PageDoc, SiteSettings } from "./types";
 const ROOT = process.cwd();
 const CONTENT = path.join(ROOT, "content");
 
+/**
+ * Photographic category covers. Articles/categories whose image is the
+ * default `/covers/<category>.svg` (including ones created later from the
+ * admin dashboard, which defaults to that path) resolve to the photo here
+ * at build time, so no content files need rewriting. Custom image URLs
+ * set in the admin are preserved untouched. `discover` has no photo yet
+ * and keeps its gold SVG; to add one later, drop `public/covers/discover.webp`
+ * in place and add one line below.
+ */
+const PHOTO_COVERS: Record<string, string> = {
+  tech: "/covers/tech.svg",
+  culture: "/covers/culture.svg",
+  career: "/covers/career.svg",
+  security: "/covers/security.svg",
+};
+
+export function resolveCover(image: string, categoryId?: string): string {
+  const match = /^\/covers\/([a-z0-9-]+)\.svg$/i.exec((image || "").trim());
+  if (match && PHOTO_COVERS[match[1]]) return PHOTO_COVERS[match[1]];
+  if (!image && categoryId) {
+    return PHOTO_COVERS[categoryId] || `/covers/${categoryId}.svg`;
+  }
+  return image;
+}
+
 async function readJson<T>(rel: string, fallback: T): Promise<T> {
   try {
     const raw = await fs.readFile(path.join(CONTENT, rel), "utf8");
@@ -22,7 +47,8 @@ async function readJson<T>(rel: string, fallback: T): Promise<T> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  return readJson<Category[]>("categories.json", []);
+  const categories = await readJson<Category[]>("categories.json", []);
+  return categories.map((c) => ({ ...c, image: resolveCover(c.image, c.id) }));
 }
 
 export async function getPages(): Promise<PageDoc[]> {
@@ -54,7 +80,11 @@ export async function getArticles(): Promise<Article[]> {
   const articles: Article[] = [];
   for (const f of files) {
     try {
-      articles.push(JSON.parse(await fs.readFile(path.join(dir, f), "utf8")));
+      const article = JSON.parse(
+        await fs.readFile(path.join(dir, f), "utf8"),
+      ) as Article;
+      article.image = resolveCover(article.image, article.categoryId);
+      articles.push(article);
     } catch {
       /* skip malformed file */
     }

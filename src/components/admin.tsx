@@ -1005,7 +1005,7 @@ function ArticleEditor({
       </label>
       <div className="admin-row">
         <label className="admin-field">
-          <span>رابط صورة الغلاف</span>
+          <span>رابط صورة الغلاف (اتركه فارغًا لصورة القسم)</span>
           <input
             type="text"
             dir="ltr"

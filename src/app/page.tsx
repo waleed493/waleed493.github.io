@@ -81,6 +81,8 @@ export default async function HomePage() {
               const n = countByCat.get(c.id) || 0;
               return (
                 <Link key={c.id} href={`/categories/${c.slug}`} className="cat-card">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img className="cat-cover" src={c.image} alt={c.name} loading="lazy" />
                   <span className="cat-icon" style={{ background: style.color }}>
                     {style.icon}
                   </span>
@@ -97,17 +99,17 @@ export default async function HomePage() {
 
         <section className="kmap-home-section" aria-label="خريطة المعرفة">
           <div className="kmap-home-head">
-            <div>
-              <span className="kmap-badge">✦ تصفح تفاعلي للمحتوى</span>
-              <h2>
-                خريطة <span className="gold">المعرفة</span>
-              </h2>
-              <p>
-                مقالاتنا صارت نجومًا في سماء واحدة: كل قسم نجمة كبيرة، وكل
-                مقال نجمة مضيئة. انقر على أي نجمة لتقرأ مقالها، دون أن
-                تغادر الصفحة الرئيسية.
-              </p>
-            </div>
+            <nav className="kmap-crumbs" aria-label="مسار التنقل">
+              <span>الرئيسية</span> / <span>خريطة المعرفة</span>
+            </nav>
+            <span className="kmap-badge">✦ تصفح تفاعلي للمحتوى</span>
+            <h2>
+              خريطة <span className="gold">المعرفة</span>
+            </h2>
+            <p>
+              استكشف مقالاتنا عبر نجوم متصلة من المعرفة، كل نجمة مقال
+              ينتظرك، وكل خطوة مسار جديد للتعلم.
+            </p>
             <Link className="btn gold kmap-home-full-link" href="/map">
               افتح الخريطة كاملة ←
             </Link>
@@ -125,6 +127,18 @@ export default async function HomePage() {
               publishedAt: a.publishedAt,
             }))}
           />
+          <section className="kmap-latest" aria-label="أحدث المقالات">
+            <div className="grid">
+              {articles.slice(0, 3).map((a) => (
+                <ArticleCard
+                  key={a.id}
+                  article={a}
+                  category={catById.get(a.categoryId)}
+                  variant="horizontal"
+                />
+              ))}
+            </div>
+          </section>
         </section>
 
         {featuredMain && (

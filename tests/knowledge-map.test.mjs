@@ -2,7 +2,7 @@
 // Run: node tests/knowledge-map.test.mjs  (Node >= 22 strips TS types)
 import assert from "node:assert";
 import { readFileSync, readdirSync } from "node:fs";
-import { buildMapData, MAP_W, MAP_H } from "../src/lib/knowledge-map.ts";
+import { buildMapData, decorativeConstellation, shouldAutoSelectPopup, MAP_W, MAP_H } from "../src/lib/knowledge-map.ts";
 
 let passed = 0;
 const ok = (name) => { passed++; console.log(`ok - ${name}`); };
@@ -50,4 +50,19 @@ assert.strictEqual(big.stars.length, 200);
 assert.ok(big.stars.every((s) => s.x >= 0 && s.x <= MAP_W && s.y >= 0 && s.y <= MAP_H));
 ok("layout scales to 200 articles in bounds");
 
-console.log(`\n${passed}/5 knowledge-map tests passed`);
+// Decorative constellation: dense, deterministic, in bounds, faint lines.
+const deco = decorativeConstellation();
+assert.ok(deco.points.length >= 120, "at least 120 decorative stars");
+assert.ok(deco.points.every((pt) => pt.x >= 0 && pt.x <= MAP_W && pt.y >= 0 && pt.y <= MAP_H));
+assert.ok(deco.lines.length > 40, "background constellation lines exist");
+assert.ok(deco.lines.every((l) => l.o <= 0.3), "decorative lines stay faint");
+assert.deepStrictEqual(deco.points, decorativeConstellation().points, "decorative layout deterministic");
+ok("decorative constellation dense, faint, deterministic");
+
+// Popup auto-open: desktop/tablet yes, phone no.
+assert.strictEqual(shouldAutoSelectPopup(1440), true);
+assert.strictEqual(shouldAutoSelectPopup(820), true);
+assert.strictEqual(shouldAutoSelectPopup(390), false);
+ok("auto-open popup on desktop/tablet only, not phone");
+
+console.log(`\n${passed}/7 knowledge-map tests passed`);

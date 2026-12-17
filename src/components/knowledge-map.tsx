@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   MAP_W,
   MAP_H,
   buildMapData,
   backgroundStars,
+  decorativeConstellation,
+  shouldAutoSelectPopup,
   type MapArticleInput,
   type MapCategoryInput,
   type ArticleStar,
@@ -75,10 +77,22 @@ export default function KnowledgeMap({
     [categories, articles],
   );
   const bg = useMemo(() => backgroundStars(), []);
+  const deco = useMemo(() => decorativeConstellation(), []);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<string>("all");
   const [selected, setSelected] = useState<ArticleStar | null>(null);
   const [legendOpen, setLegendOpen] = useState(false);
+  const dismissed = useRef(false);
+  // Like the mockup, a featured article card is open by default on
+  // desktop/tablet. On phones it would cover the screen, so tap-only.
+  useEffect(() => {
+    if (dismissed.current) return;
+    if (typeof window !== "undefined" && shouldAutoSelectPopup(window.innerWidth)) {
+      const first = stars.find((st) => st.featured) || stars[0];
+      if (first) setSelected((cur) => cur ?? first);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [view, setView] = useState({ k: 1, x: 0, y: 0 });
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef<{ moved: boolean; pinch?: number } | null>(null);
@@ -151,19 +165,18 @@ export default function KnowledgeMap({
 
   const popupStyle: React.CSSProperties | undefined = selected
     ? {
-        left: `${Math.min(72, Math.max(4, ((selected.x * view.k + view.x + MAP_W / 2 - MAP_W / 2) / MAP_W) * 100 - 14))}%`,
-        top: `${Math.max(3, (selected.y / MAP_H) * 100 - 34)}%`,
+        left: `${Math.min(66, Math.max(3, (selected.x / MAP_W) * 100 - 10))}%`,
+        top: `${Math.min(42, Math.max(4, (selected.y / MAP_H) * 100 - 30))}%`,
       }
     : undefined;
 
   return (
     <div className={`kmap kmap-${variant}${selected ? " has-selected" : ""}`}>
-      {!home && (
       <div className="kmap-toolbar">
         <div className="kmap-stats" aria-label="إحصائيات المدونة">
-          <div><b>{articles.length}</b><span>مقال منشور</span></div>
-          <div><b>{categories.length}</b><span>أقسام رئيسية</span></div>
-          <div><b>{articles.filter((a) => a.featured).length}</b><span>مقالات مميزة</span></div>
+          <div><b>▤ {articles.length}</b><span>مقال منشور</span></div>
+          <div><b>▦ {categories.length}</b><span>أقسام رئيسية</span></div>
+          <div><b>★ {articles.filter((a) => a.featured).length}</b><span>مقالات مميزة</span></div>
         </div>
         <form
           className="kmap-search"
@@ -183,7 +196,6 @@ export default function KnowledgeMap({
           <button type="submit">بحث</button>
         </form>
       </div>
-      )}
       {matchCount !== null && (
         <p className="kmap-match" role="status">
           {matchCount === 0
@@ -217,16 +229,41 @@ export default function KnowledgeMap({
             </radialGradient>
             {nodes.map((n) => (
               <radialGradient key={n.id} id={`${idPrefix}-glow-${n.id}`}>
-                <stop offset="0%" stopColor={n.color} stopOpacity="0.55" />
+                <stop offset="0%" stopColor={n.color} stopOpacity="0.75" />
+                <stop offset="45%" stopColor={n.color} stopOpacity="0.34" />
                 <stop offset="100%" stopColor={n.color} stopOpacity="0" />
               </radialGradient>
             ))}
+            <filter id={`${idPrefix}-nebula-blur`} x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="34" />
+            </filter>
           </defs>
           <rect width={MAP_W} height={MAP_H} fill={`url(#${idPrefix}-sky)`} />
           {bg.map((s, i) => (
             <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#cfe8f2" opacity={s.o} className="kmap-bgstar" style={{ animationDelay: `${(i % 7) * 0.6}s` }} />
           ))}
           <g transform={`translate(${MAP_W / 2 + view.x} ${MAP_H / 2 + view.y}) scale(${view.k}) translate(${-MAP_W / 2} ${-MAP_H / 2})`}>
+            {/* Nebula clouds behind each category cluster, like the mockup */}
+            <g filter={`url(#${idPrefix}-nebula-blur)`} aria-hidden="true">
+              {nodes.map((n) => (
+                <g key={`neb-${n.id}`}>
+                  <ellipse cx={n.x} cy={n.y} rx={235} ry={150} fill={n.color} opacity={0.3} />
+                  <ellipse cx={n.x - 95} cy={n.y + 55} rx={150} ry={95} fill={n.color} opacity={0.2} />
+                  <ellipse cx={n.x + 105} cy={n.y - 60} rx={135} ry={85} fill={n.color} opacity={0.18} />
+                </g>
+              ))}
+              <ellipse cx={120} cy={640} rx={230} ry={120} fill="#2563eb" opacity={0.16} />
+              <ellipse cx={1100} cy={90} rx={210} ry={110} fill="#0ea5b7" opacity={0.14} />
+            </g>
+            {/* Decorative background constellation (not articles) */}
+            <g aria-hidden="true">
+              {deco.lines.map((l, i) => (
+                <line key={`dl-${i}`} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke={l.color} strokeWidth={0.8} opacity={l.o} />
+              ))}
+              {deco.points.map((pt, i) => (
+                <circle key={`dp-${i}`} cx={pt.x} cy={pt.y} r={pt.r} fill={pt.color} opacity={pt.o} className="kmap-decostar" style={{ animationDelay: `${(i % 9) * 0.45}s` }} />
+              ))}
+            </g>
             {links.map((l) => {
               const star = stars.find((s) => `cat-${s.slug}` === l.key);
               const off = star ? dimmed(star) : filter !== "all";
@@ -258,9 +295,10 @@ export default function KnowledgeMap({
                   onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelected(s)}
                 >
                   <circle className="kmap-hit" cx={s.x} cy={s.y} r={26} fill="transparent" />
-                  <circle cx={s.x} cy={s.y} r={s.r * 2.6} fill={s.color} opacity={isSel ? 0.4 : 0.16} />
+                  <circle cx={s.x} cy={s.y} r={s.r * 4.2} fill={s.color} opacity={isSel ? 0.42 : 0.2} />
+                  <circle cx={s.x} cy={s.y} r={s.r * 2.1} fill={s.color} opacity={isSel ? 0.55 : 0.34} />
                   {isSel && <circle cx={s.x} cy={s.y} r={s.r + 9} fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 5" className="kmap-selring" />}
-                  <circle cx={s.x} cy={s.y} r={s.r} fill={s.color} stroke="#eaf6ff" strokeWidth={s.featured ? 2 : 1.2} className="kmap-starcore" />
+                  <circle cx={s.x} cy={s.y} r={s.r} fill={s.color} stroke="#eaf6ff" strokeWidth={s.featured ? 2.2 : 1.4} className="kmap-starcore" style={{ filter: `drop-shadow(0 0 7px ${s.color})` }} />
                   <circle cx={s.x} cy={s.y} r={s.r * 0.38} fill="#ffffff" />
                 </g>
               );
@@ -288,8 +326,9 @@ export default function KnowledgeMap({
                     }
                   }}
                 >
-                  <circle cx={n.x} cy={n.y} r={86} fill={`url(#${idPrefix}-glow-${n.id})`} />
-                  <circle cx={n.x} cy={n.y} r={42} fill="rgba(6,26,40,.82)" stroke={n.color} strokeWidth="2.4" />
+                  <circle cx={n.x} cy={n.y} r={118} fill={`url(#${idPrefix}-glow-${n.id})`} />
+                  <circle cx={n.x} cy={n.y} r={56} fill="none" stroke={n.color} strokeWidth="1" strokeDasharray="3 7" opacity="0.5" className="kmap-orbit" style={{ transformOrigin: `${n.x}px ${n.y}px` }} />
+                  <circle cx={n.x} cy={n.y} r={42} fill="rgba(6,26,40,.82)" stroke={n.color} strokeWidth="2.6" style={{ filter: `drop-shadow(0 0 14px ${n.color})` }} />
                   <circle cx={n.x} cy={n.y} r={35} fill="none" stroke={n.color} strokeWidth="1" opacity="0.55" />
                   <g transform={`translate(${n.x} ${n.y})`} color={n.color} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
                     {ICONS[n.id] || ICONS.discover}
@@ -340,7 +379,7 @@ export default function KnowledgeMap({
 
         {selected && (
           <article className="kmap-popup" style={popupStyle} aria-live="polite">
-            <button className="kmap-popup-close" onClick={() => setSelected(null)} aria-label="إغلاق">
+            <button className="kmap-popup-close" onClick={() => { dismissed.current = true; setSelected(null); }} aria-label="إغلاق">
               ✕
             </button>
             <span

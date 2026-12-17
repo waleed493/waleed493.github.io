@@ -832,3 +832,72 @@ body::before {
   }
   .kmap-home .kmap-hint { font-size: .74rem; }
 }
+
+/* ===== Knowledge map polish: closer to the approved mockup ===== */
+/* Header area like mockup: crumbs + badge at inline-start, centered title */
+.kmap-home-head {
+  display: block; text-align: center; margin-bottom: 20px;
+}
+.kmap-home-head .kmap-crumbs { text-align: start; margin-bottom: 8px; }
+.kmap-home-head .kmap-badge { float: inline-start; margin-top: 2px; }
+.kmap-home-head h2 {
+  font-size: clamp(2.7rem, 6vw, 4.3rem); margin: 6px 0 4px; clear: both;
+}
+.kmap-home-head p { margin: 0 auto 16px; max-width: 720px; font-size: 1.08rem; }
+.kmap-page .kmap-badge { float: inline-start; }
+.kmap-page .kmap-crumbs { margin-bottom: 8px; }
+.kmap-title { clear: both; }
+
+/* Toolbar like mockup: search wide, stats with icons + separators */
+.kmap-toolbar { margin-bottom: 16px; }
+.kmap-search { order: 1; flex: 1 1 420px; }
+.kmap-stats { order: 2; gap: 0; }
+.kmap-stats div { padding: 0 22px; }
+.kmap-stats div + div { border-inline-start: 1px solid rgba(255,255,255,.18); }
+.kmap-stats b { font-size: 1.45rem; }
+.kmap-home .kmap-toolbar { margin-top: 4px; }
+
+/* Richer stage + decorative stars/orbits */
+.kmap-stage {
+  border-color: rgba(94,200,220,.4);
+  box-shadow: 0 34px 80px rgba(0,0,0,.55), inset 0 0 120px rgba(56,189,248,.1);
+}
+.kmap-decostar { animation: kmap-twinkle 3.8s ease-in-out infinite alternate; }
+.kmap-orbit { animation: kmap-spin 46s linear infinite; transform-box: view-box; }
+.kmap-legend { background: rgba(6,26,40,.8); }
+.kmap-popup { width: min(356px, calc(100% - 28px)); }
+.kmap-popup::after {
+  content: ""; position: absolute; bottom: -9px; left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 18px; height: 18px; background: #fff;
+  box-shadow: 4px 4px 10px rgba(0,0,0,.18);
+}
+.kmap-home .kmap-latest { margin-top: 24px; }
+
+@media (max-width: 900px) {
+  .kmap-stats div { padding: 0 14px; }
+}
+@media (max-width: 640px) {
+  .kmap-home-head .kmap-badge { float: none; }
+  .kmap-home-head .kmap-crumbs { text-align: center; }
+  .kmap-page .kmap-badge { float: none; }
+  .kmap-toolbar { flex-direction: column; align-items: stretch; gap: 14px; }
+  .kmap-search { order: 2; max-width: none; }
+  .kmap-stats { order: 1; justify-content: center; }
+  .kmap-popup::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kmap-decostar, .kmap-orbit { animation: none; }
+}
+
+/* Photographic category covers */
+.cat-card { overflow: hidden; }
+.cat-card .cat-cover {
+  display: block; width: calc(100% + 44px); height: 132px; object-fit: cover;
+  margin: -26px -22px 18px; border-bottom: 1px solid rgba(94,200,220,.24);
+}
+.cat-hero {
+  display: block; width: 100%; max-height: 340px; object-fit: cover;
+  border-radius: 24px; margin-top: 24px;
+  border: 1px solid rgba(94,200,220,.3); box-shadow: 0 24px 54px rgba(0,0,0,.45);
+}
