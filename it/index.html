@@ -81,9 +81,8 @@
       linear-gradient(180deg,#0a3542,#05222c 58%,#03161e);
     box-shadow:0 18px 44px rgba(0,0,0,.45);
   }
-  #stage{position:relative;height:min(56dvh,560px);min-height:350px;touch-action:none;cursor:grab;
-    transition:height .45s var(--ease)}
-  .stage-card.compact #stage{height:min(38dvh,330px);min-height:270px}
+  #stage{position:relative;height:min(56svh,560px);min-height:350px;touch-action:none;cursor:grab}
+  .stage-card.compact #stage{height:min(38svh,330px);min-height:270px}
   #stage:active{cursor:grabbing}
   #stage canvas{display:block;touch-action:none}
   .hint-bar{position:absolute;top:12px;inset-inline:12px;z-index:5;display:flex;justify-content:center;pointer-events:none}
@@ -216,7 +215,7 @@
   .backdrop.show{opacity:1;pointer-events:auto}
   .sheet{
     position:fixed;z-index:60;left:10px;right:10px;margin:0 auto;max-width:760px;
-    bottom:calc(10px + var(--bottom-pad));max-height:min(66dvh,660px);overflow-y:auto;
+    bottom:calc(10px + var(--bottom-pad));max-height:min(66svh,660px);overflow-y:auto;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     border:1px solid var(--gold);border-radius:26px;padding:14px 20px 22px;
     background:linear-gradient(180deg,#0b4657,#052a35);
@@ -273,8 +272,8 @@
   footer{position:relative;z-index:1;text-align:center;color:var(--muted);font-size:.92rem;padding:18px 14px 4px}
   footer b{color:var(--gold2)}
   @media (max-width:640px){
-    #stage{height:50dvh;min-height:330px}
-    .stage-card.compact #stage{height:32dvh;min-height:250px}
+    #stage{height:50svh;min-height:330px}
+    .stage-card.compact #stage{height:32svh;min-height:250px}
     .seg button{min-height:52px}
     .explode-btn{min-height:54px;padding:11px 19px;font-size:1rem}
     .round-btn{width:52px;height:52px}
@@ -300,8 +299,8 @@
   .seg.mode button{font-size:clamp(.95rem,3.4vw,1.08rem)}
   .seg svg{width:24px;height:24px}
   .stage-card{border-radius:30px}
-  #stage{height:min(64dvh,640px);min-height:400px}
-  .stage-card.compact #stage{height:min(40dvh,360px);min-height:290px}
+  #stage{height:min(64svh,640px);min-height:400px}
+  .stage-card.compact #stage{height:min(40svh,360px);min-height:290px}
   .hint-bar{top:18px;inset-inline:18px}
   .hint-bar span{padding:11px 22px}
   .explode-btn{inset-inline-start:18px;bottom:18px;min-height:60px;padding:14px 28px}
@@ -322,7 +321,7 @@
   .prob-head{min-height:76px;padding:20px 24px}
   .prob-body{padding:2px 24px 26px}
   .sheet{left:14px;right:14px;padding:20px 26px 30px;border-radius:30px;
-    max-height:min(72dvh,700px)}
+    max-height:min(72svh,700px)}
   .info-sec{margin-top:20px;padding-top:16px}
   footer{padding:34px 14px 10px}
   @media (max-width:640px){
@@ -332,8 +331,8 @@
     .device-row button{min-height:96px;padding:16px 6px}
     .seg{gap:6px;padding:7px}
     .seg button{min-height:72px}
-    #stage{height:56dvh;min-height:370px}
-    .stage-card.compact #stage{height:34dvh;min-height:260px}
+    #stage{height:56svh;min-height:370px}
+    .stage-card.compact #stage{height:34svh;min-height:260px}
     .chips-wrap{padding:18px;margin-top:24px}
     .explode-btn{inset-inline-start:14px;bottom:14px}
     .zoom-tools{inset-inline-end:14px;bottom:14px}
@@ -2973,15 +2972,28 @@ function zoomBy(f){
   if(d>23)pos.multiplyScalar(23/d);
   flyTo(pos.add(tg),tg,0.45);
 }
-function resize(){
+var lastRW=0,lastRH=0,resizeTimer=null;
+function resize(force){
   var w=stage.clientWidth,h=stage.clientHeight;
   if(!w||!h)return;
+  /* تجاهل تغيرات الارتفاع الصغيرة الناتجة عن شريط عنوان الجوال أثناء التمرير */
+  if(!force&&w===lastRW&&Math.abs(h-lastRH)<2)return;
+  if(!force&&lastRW&&w===lastRW&&Math.abs(h-lastRH)<=90&&stageCardVisible()){
+    /* تغير ارتفاع فقط دون عرض: غالبًا شريط العنوان، لا تعيد تحجيم الكانفس */
+    return;
+  }
+  lastRW=w;lastRH=h;
   renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();
 }
-window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',function(){setTimeout(resize,120);});
+function stageCardVisible(){return !(typeof stageCard!=='undefined'&&stageCard&&stageCard.hidden);}
+function scheduleResize(){
+  if(resizeTimer)clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){resize(false);},120);
+}
+window.addEventListener('resize',scheduleResize);
+window.addEventListener('orientationchange',function(){setTimeout(function(){resize(true);},250);});
 try{
-  var ro=new ResizeObserver(function(){resize();});
+  var ro=new ResizeObserver(function(){scheduleResize();});
   ro.observe(stage);
 }catch(e){}
 
