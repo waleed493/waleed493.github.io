@@ -31,6 +31,17 @@
   .stars i{position:absolute;border-radius:50%;background:#ffe9b0;opacity:.7;animation:tw 3.4s ease-in-out infinite}
   @keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
   .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:12px 12px 4px}
+
+  /* ===== app header ===== */
+  .app-header{display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:26px 12px 22px;text-align:center}
+  .app-header .mark{flex:0 0 auto;width:52px;height:52px;border-radius:16px;
+    display:grid;place-items:center;color:#2a1f05;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));
+    box-shadow:0 10px 26px rgba(217,180,91,.35)}
+  .app-header h1{margin:0;font-size:clamp(2rem,7vw,2.9rem);font-weight:900;
+    letter-spacing:0;color:var(--ink);line-height:1.25}
+  .app-header h1 .gold{color:var(--gold2)}
   .err{display:none;margin:0 0 12px;border:1px solid rgba(255,122,107,.6);background:rgba(255,122,107,.12);
     color:#ffd9d4;border-radius:16px;padding:13px 16px;line-height:1.7}
 
@@ -398,6 +409,11 @@
 <body>
 <div class="stars" id="stars" aria-hidden="true"></div>
 <div class="wrap">
+  <header class="app-header">
+    <span class="mark" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>
+    <h1>فني <span class="gold">الأجهزة</span></h1>
+  </header>
+
   <div class="err" id="errBox" role="alert"></div>
 
   <div class="controls">
