@@ -43,6 +43,18 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
 .bar{width:min(340px,80vw);height:8px;background:#fff;border:1px solid #dbe7f4;border-radius:99px;margin:18px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4da3ff);border-radius:99px;transition:width .3s}
 .overlay .tbtn{margin-top:16px}
+.savepanel{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;background:rgba(8,26,56,.55);backdrop-filter:blur(4px);z-index:6}
+.savepanel.open{display:grid}
+.savecard{background:#fff;border-radius:22px;padding:34px 28px;max-width:420px;width:100%;box-shadow:0 24px 60px rgba(10,31,68,.35)}
+.savecard .doc{font-size:2.6rem;line-height:1}
+.savecard h2{color:var(--navy);font-size:1.3rem;margin:12px 0 6px}
+.savecard p{color:var(--muted);font-size:.95rem}
+.savebig{display:block;width:100%;font:inherit;font-weight:700;font-size:1.12rem;color:#fff;background:linear-gradient(135deg,var(--blue),#3d8bf5);border:none;border-radius:999px;padding:16px 20px;margin:22px 0 10px;cursor:pointer;box-shadow:0 12px 28px rgba(29,111,224,.4);-webkit-tap-highlight-color:transparent}
+.savebig:active{transform:scale(.98)}
+.savehint{font-size:.88rem;color:var(--muted)}
+.browsebtn{display:inline-block;margin-top:16px;font:inherit;font-weight:600;color:var(--navy2);background:var(--ice);border:1px solid #cfdff2;border-radius:999px;padding:11px 24px;cursor:pointer}
+.toast{position:absolute;bottom:18px;inset-inline:0;margin:0 auto;width:fit-content;max-width:92%;background:var(--navy);color:#fff;font-weight:600;font-size:.92rem;padding:12px 22px;border-radius:999px;box-shadow:0 14px 34px rgba(10,31,68,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:7;text-align:center}
+.toast.show{opacity:1}
 .hint{flex:none;text-align:center;color:var(--muted);font-size:.8rem;padding:7px 12px;background:#eef3f9;border-top:1px solid #dbe7f4}
 @media(max-width:640px){
   .sub,.longTitle{display:none}
@@ -91,7 +103,7 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
       <button class="tbtn" id="fitBtn" type="button">ملاءمة العرض</button>
     </div>
     <span class="spacer"></span>
-    <a class="tbtn primary" id="dlBtn" href="#" download="دليل الدعم الفني للحاسب.pdf" aria-disabled="true">تحميل الدليل</a>
+    <button class="tbtn primary" id="dlBtn" type="button" disabled>تحميل الدليل</button>
   </div>
 </div>
 
@@ -107,6 +119,17 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
       <div id="ovActions"></div>
     </div>
   </div>
+  <div class="savepanel" id="savePanel" role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+    <div class="savecard">
+      <div class="doc" aria-hidden="true">📄</div>
+      <h2 id="saveTitle">حفظ الدليل في جهازك</h2>
+      <p>دليل الدعم الفني للحاسب – الأساسيات والمهارات التطبيقية (24 صفحة)</p>
+      <button class="savebig" id="saveBigBtn" type="button">⬇ حفظ الدليل في الجهاز</button>
+      <p class="savehint" id="saveHint">بعد الضغط اختر «حفظ في الملفات» من القائمة التي ستظهر، وسيُحفظ الملف في جهازك.</p>
+      <button class="browsebtn" id="browseBtn" type="button">تصفّح الدليل أولاً</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
 </main>
 <p class="hint">اسحب يميناً أو يساراً للتنقل بين الصفحات · انقر نقرتين للتكبير · كبّر بإصبعيك أو بأزرار + و −</p>
 
@@ -120,7 +143,9 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
   var overlay=$("overlay"),ovTitle=$("ovTitle"),ovMsg=$("ovMsg"),barFill=$("barFill"),ovActions=$("ovActions");
   var prevBtn=$("prevBtn"),nextBtn=$("nextBtn"),pageInput=$("pageInput"),pageTotal=$("pageTotal");
   var zoomIn=$("zoomIn"),zoomOut=$("zoomOut"),zoomVal=$("zoomVal"),fitBtn=$("fitBtn"),dlBtn=$("dlBtn");
-  var pdf=null,pageNum=1,totalPages=24,zoom=1,renderTask=null,rendering=false,pendingPage=null,blobUrl=null;
+  var pdf=null,pageNum=1,totalPages=24,zoom=1,renderTask=null,rendering=false,pendingPage=null,blobUrl=null,pdfBytes=null;
+  var FILE_NAME="دليل الدعم الفني للحاسب.pdf";
+  var wantDownload=new URLSearchParams(location.search).get("download")==="1";
   var MIN_ZOOM=0.5,MAX_ZOOM=3;
 
   function setControlsEnabled(on){
@@ -135,6 +160,79 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
     zoomVal.textContent=Math.round(zoom*100)+"%";
     if(document.activeElement!==pageInput) pageInput.value=pageNum;
   }
+  function isIOS(){
+    return /iPad|iPhone|iPod/.test(navigator.userAgent)||
+      (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  }
+  var toastTimer=null;
+  function toast(msg){
+    var t=$("toast");t.textContent=msg;t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){t.classList.remove("show")},4200);
+  }
+  // All iOS browsers are WebKit and ignore the download attribute on blob
+  // URLs (the file just opens, nothing is saved). So detection is
+  // feature-based, not UA-based: if this browser can share files
+  // (Safari, recent Chrome iOS), hand the PDF to the share sheet, which
+  // offers «حفظ في الملفات». Otherwise (e.g. Google app in-app browser)
+  // fall back to anchor download, then to opening the file with explicit
+  // Arabic save instructions. Must run from a tap (user gesture).
+  var saveBtnMode="save"; // "save" | "instructions"
+  function canShareFile(file){
+    return !!(file&&navigator.canShare&&navigator.share&&
+      navigator.maxTouchPoints>0&&navigator.canShare({files:[file]}));
+  }
+  function saveGuide(){
+    if(!pdfBytes) return;
+    var file=null;
+    try{ file=new File([pdfBytes],FILE_NAME,{type:"application/pdf"}); }catch(e){}
+    if(canShareFile(file)){
+      navigator.share({files:[file],title:"دليل الدعم الفني للحاسب"})
+        .then(function(){toast("إذا اخترت «حفظ في الملفات» فقد حُفظ الدليل في جهازك ✅");})
+        .catch(function(err){
+          if(err&&err.name==="AbortError") return; // user closed the sheet
+          fallbackSave();
+        });
+      return;
+    }
+    fallbackSave();
+  }
+  function fallbackSave(){
+    if(!blobUrl) return;
+    if(isIOS()){
+      // No file sharing in this browser: open the PDF and leave clear
+      // instructions on screen for when the user comes back.
+      showSaveInstructions();
+      var w=window.open(blobUrl,"_blank");
+      if(!w) location.href=blobUrl;
+    }else{
+      var a=document.createElement("a");
+      a.href=blobUrl;a.download=FILE_NAME;
+      document.body.appendChild(a);a.click();a.remove();
+      toast("بدأ تحميل الدليل ✅");
+    }
+  }
+  function showSaveInstructions(){
+    saveBtnMode="instructions";
+    $("saveTitle").textContent="خطوة أخيرة لحفظ الدليل";
+    $("saveHint").innerHTML="فتحنا الملف لك. لحفظه في جهازك اضغط أيقونة المشاركة <b>⬆</b> أو قائمة <b>⋯</b> في متصفحك، ثم اختر <b>«حفظ في الملفات»</b>.";
+    $("saveBigBtn").textContent="فتح الملف الآن";
+    $("savePanel").classList.add("open");
+  }
+  dlBtn.addEventListener("click",saveGuide);
+  $("saveBigBtn").addEventListener("click",function(){
+    if(saveBtnMode==="instructions"){
+      var w=window.open(blobUrl,"_blank");
+      if(!w) location.href=blobUrl;
+      return;
+    }
+    $("savePanel").classList.remove("open");
+    saveGuide();
+  });
+  $("browseBtn").addEventListener("click",function(){
+    $("savePanel").classList.remove("open");
+  });
+
   function showError(msg){
     overlay.style.display="grid";
     ovTitle.textContent="تعذّر عرض الدليل هنا";
@@ -145,11 +243,11 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
     retry.className="tbtn";retry.type="button";retry.textContent="إعادة المحاولة";
     retry.onclick=function(){location.reload()};
     ovActions.appendChild(retry);
-    if(blobUrl){
-      var dl=document.createElement("a");
-      dl.className="tbtn primary";dl.href=blobUrl;
-      dl.download="دليل الدعم الفني للحاسب.pdf";dl.textContent="تحميل الدليل";
+    if(pdfBytes){
+      var dl=document.createElement("button");
+      dl.type="button";dl.className="tbtn primary";dl.textContent="تحميل الدليل";
       dl.style.marginInlineStart="8px";
+      dl.onclick=saveGuide;
       ovActions.appendChild(dl);
     }
   }
@@ -266,10 +364,16 @@ canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px r
       var b64=texts.join("").replace(/\s+/g,"");
       var bin=atob(b64),bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      pdfBytes=bytes;
       var blob=new Blob([bytes],{type:"application/pdf"});
       blobUrl=URL.createObjectURL(blob);
-      dlBtn.href=blobUrl; dlBtn.removeAttribute("aria-disabled");
-      if(new URLSearchParams(location.search).get("download")==="1"){ dlBtn.click(); }
+      dlBtn.disabled=false;
+      if(wantDownload){
+        // Saving needs a tap (share sheet), so present one big save button
+        // instead of auto-opening the file, which iOS would not save.
+        if(!isIOS()) $("saveHint").textContent="اضغط الزر وسيبدأ تحميل ملف PDF إلى جهازك مباشرة.";
+        $("savePanel").classList.add("open");
+      }
 
       if(typeof pdfjsLib==="undefined"){
         showError("تعذّر تحميل قارئ PDF. يمكنك تحميل الدليل مباشرة من الزر بالأسفل.");
