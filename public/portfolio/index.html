@@ -246,6 +246,7 @@ const I18N={
 };
 let lang=localStorage.getItem("portfolio-lang")||"ar";
 let DATA={profile:{},projects:[]};
+let BLOG={articles:74,sections:5};
 let activeCat="__all",query="";
 const $=id=>document.getElementById(id);
 const t=k=>I18N[lang][k]||k;
@@ -271,14 +272,15 @@ $("lbPrev").onclick=()=>stepLb(document.dir==="rtl"?1:-1);
 $("lbNext").onclick=()=>stepLb(document.dir==="rtl"?-1:1);
 $("lightbox").addEventListener("click",e=>{if(e.target===$("lightbox"))$("lightbox").classList.remove("open")});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDetail();$("lightbox").classList.remove("open")}if($("lightbox").classList.contains("open")){if(e.key==="ArrowLeft")stepLb(document.dir==="rtl"?1:-1);if(e.key==="ArrowRight")stepLb(document.dir==="rtl"?-1:1)}});
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("brand");$("brandName").textContent=t("brand");$("footName").textContent=t("brand");$("langBtn").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));$("search").placeholder=t("searchPh");const h1=$("heroH1");h1.replaceChildren(document.createTextNode(t("heroH1a")),el("span","grad",t("heroH1b")));const prof=DATA.profile||{};$("heroTitle").textContent=(f(prof,"name")||"")+" — "+(f(prof,"title")||"");$("aboutText").textContent=f(prof,"about");const li=prof.linkedin||"#";$("heroLinkedin").href=li;$("aboutLinkedin").href=li;const stats=$("heroStats");stats.replaceChildren();[[String(DATA.projects.length),t("statProjects")],["56",t("statArticles")],["5",t("statSections")],["3D",t("stat3d")]].forEach(([n,l])=>{const s=el("div","stat");s.append(el("b",null,n),el("span",null,l));stats.append(s)});renderShowcase();renderChips();renderGrid();renderGallery()}
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=t("brand");$("brandName").textContent=t("brand");$("footName").textContent=t("brand");$("langBtn").textContent=lang==="ar"?"English":"العربية";document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));$("search").placeholder=t("searchPh");const h1=$("heroH1");h1.replaceChildren(document.createTextNode(t("heroH1a")),el("span","grad",t("heroH1b")));const prof=DATA.profile||{};$("heroTitle").textContent=(f(prof,"name")||"")+" — "+(f(prof,"title")||"");$("aboutText").textContent=f(prof,"about");const li=prof.linkedin||"#";$("heroLinkedin").href=li;$("aboutLinkedin").href=li;const stats=$("heroStats");stats.replaceChildren();[[String(DATA.projects.length),t("statProjects")],[String(BLOG.articles),t("statArticles")],[String(BLOG.sections),t("statSections")],["3D",t("stat3d")]].forEach(([n,l])=>{const s=el("div","stat");s.append(el("b",null,n),el("span",null,l));stats.append(s)});renderShowcase();renderChips();renderGrid();renderGallery()}
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem("portfolio-lang",lang);activeCat="__all";applyLang()};
 $("burger").onclick=()=>$("mainNav").classList.toggle("open");
 document.querySelectorAll("#mainNav a").forEach(a=>a.onclick=()=>$("mainNav").classList.remove("open"));
 $("search").addEventListener("input",e=>{query=e.target.value;renderGrid()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
-fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;applyLang()}).catch(()=>applyLang());
+function syncBlogCounts(){fetch("/sitemap.xml?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.text()}).then(x=>{const locs=[...x.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);const a=locs.filter(u=>/\/articles\/[^/]+\/?$/.test(u)).length;const c=locs.filter(u=>/\/categories\/[^/]+\/?$/.test(u)).length;if(a>0)BLOG.articles=a;if(c>0)BLOG.sections=c;const p=DATA.projects.find(q=>q.id==="knowledge-horizon"||/waleed493\.github\.io\/?$/.test(q.url||""));if(p){const rep=(v,re,n)=>typeof v==="string"?v.replace(re,String(n)):v;p.stats_ar=rep(rep(p.stats_ar,/^[0-9\u0660-\u0669]+(?= مقال)/,BLOG.articles),/(?<=· )[0-9\u0660-\u0669]+(?= أقسام)/,BLOG.sections);p.stats_en=rep(rep(p.stats_en,/^[0-9]+(?= articles)/,BLOG.articles),/(?<=· )[0-9]+(?= sections)/,BLOG.sections);if(Array.isArray(p.features_ar))p.features_ar=p.features_ar.map(v=>/مقالاً منشوراً/.test(v)?rep(v,/^[0-9\u0660-\u0669]+/,BLOG.articles):/أقسام معرفية/.test(v)?rep(v,/^[0-9\u0660-\u0669]+/,BLOG.sections):v);if(Array.isArray(p.features_en))p.features_en=p.features_en.map(v=>/published articles/.test(v)?rep(v,/^[0-9]+/,BLOG.articles):/knowledge sections/.test(v)?rep(v,/^[0-9]+/,BLOG.sections):v)}applyLang()}).catch(()=>{})}
+fetch("data.json?v="+Date.now()).then(r=>r.json()).then(d=>{DATA=d;applyLang();syncBlogCounts()}).catch(()=>applyLang());
 </script>
 </body>
 </html>
