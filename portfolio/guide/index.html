@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل الدعم الفني للحاسب | وليد</title>
+<meta name="description" content="استعراض وتحميل دليل الدعم الفني للحاسب – الأساسيات والمهارات التطبيقية، إعداد وتصميم وليد الحربي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1f44;--navy2:#0d2a5c;--blue:#1d6fe0;--sky:#7db8f7;--ice:#eaf3fe;--ink:#12233f;--muted:#5b6b82}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#eef3f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(140deg,#081a38,var(--navy2) 60%,#123a7d);color:#fff;padding:22px 0}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
+.hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#4da3ff);display:grid;place-items:center;font-weight:700;font-size:1.15rem;flex:none}
+h1{font-size:clamp(1.15rem,2.6vw,1.55rem);line-height:1.5}
+.sub{color:#a9c6ea;font-size:.9rem}
+.actions{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:.94rem;padding:11px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.2s}
+.btn.primary{background:linear-gradient(135deg,var(--blue),#3d8bf5);color:#fff;box-shadow:0 10px 24px rgba(29,111,224,.4)}
+.btn.primary:hover{transform:translateY(-2px)}
+.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.05)}
+.btn.ghost:hover{background:rgba(255,255,255,.14)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+main{flex:1;display:flex;flex-direction:column;padding:22px 0 30px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:#fff;border:1px solid #dbe7f4;color:var(--navy2);font-size:.85rem;font-weight:600;padding:6px 15px;border-radius:999px}
+.viewer{flex:1;min-height:72vh;background:#fff;border:1px solid #dbe7f4;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(10,31,68,.13);position:relative}
+.viewer iframe{width:100%;height:100%;min-height:72vh;border:0;display:block}
+.loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted);background:#fff;z-index:2}
+.loading b{color:var(--navy);display:block;font-size:1.1rem;margin-bottom:8px}
+.bar{width:min(340px,80vw);height:8px;background:var(--ice);border-radius:99px;margin:18px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4da3ff);border-radius:99px;transition:width .3s}
+footer{padding:18px 0 26px;text-align:center;color:var(--muted);font-size:.88rem}
+footer a{color:var(--blue);font-weight:600;text-decoration:none}
+@media(max-width:700px){.actions{margin-inline-start:0}.viewer,.viewer iframe{min-height:68vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hrow">
+    <span class="mark">و</span>
+    <div>
+      <h1>دليل الدعم الفني للحاسب – الأساسيات والمهارات التطبيقية</h1>
+      <p class="sub">إعداد وتصميم: وليد الحربي · Computer Support Guide</p>
+    </div>
+    <div class="actions">
+      <a class="btn primary" id="dlBtn" href="#" aria-disabled="true" download="دليل الدعم الفني للحاسب.pdf">تحميل الدليل</a>
+      <a class="btn ghost" href="../">العودة إلى المعرض</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="meta">
+    <span class="chip">24 صفحة</span>
+    <span class="chip">ملف PDF</span>
+    <span class="chip">1.7 MB</span>
+    <span class="chip">4 وحدات تخصصية + ملحقان</span>
+    <span class="chip">بنك أسئلة: 50 سؤالاً</span>
+  </div>
+  <div class="viewer">
+    <div class="loading" id="loading">
+      <div><b>جارٍ تجهيز الدليل…</b><span id="loadMsg">يتم تحميل ملف PDF لعرضه هنا مباشرة.</span>
+      <div class="bar"><i id="barFill"></i></div></div>
+    </div>
+    <iframe id="pdfFrame" title="دليل الدعم الفني للحاسب"></iframe>
+  </div>
+</main>
+<footer>جزء من <a href="../">معرض أعمال وليد</a></footer>
+<script>
+"use strict";
+(async function(){
+  var parts=["../files/guide-data-1.txt","../files/guide-data-2.txt","../files/guide-data-3.txt","../files/guide-data-4.txt"];
+  var fill=document.getElementById("barFill"),msg=document.getElementById("loadMsg");
+  try{
+    var texts=[],done=0;
+    await Promise.all(parts.map(async function(u,i){
+      var r=await fetch(u); if(!r.ok) throw new Error(u+" "+r.status);
+      texts[i]=await r.text(); done++; fill.style.width=(done/parts.length*85)+"%";
+    }));
+    var b64=texts.join("").replace(/\s+/g,"");
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+    var blob=new Blob([bytes],{type:"application/pdf"});
+    var url=URL.createObjectURL(blob);
+    fill.style.width="100%";
+    document.getElementById("pdfFrame").src=url;
+    var dl=document.getElementById("dlBtn");
+    dl.href=url; dl.removeAttribute("aria-disabled");
+    document.getElementById("loading").style.display="none";
+    if(new URLSearchParams(location.search).get("download")==="1"){ dl.click(); }
+  }catch(e){
+    msg.textContent="تعذّر تحميل الدليل حالياً. حدّث الصفحة وحاول مرة أخرى.";
+    fill.style.width="0";
+  }
+})();
+</script>
+</body>
+</html>
