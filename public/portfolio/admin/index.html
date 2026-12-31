@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم المعرض — وليد</title>
+<style>
+:root{--navy:#0a1f44;--blue:#2f7fe0;--sky:#e8f4ff;--line:#d7e6f7;--ink:#16233c;--muted:#5a6b87;--bad:#b42318;--ok:#067647}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);background:var(--sky)}
+.wrap{max-width:920px;margin:auto;padding:26px 16px 70px}
+h1{color:var(--navy);font-size:1.6rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;margin:18px 0}
+label{display:block;font-weight:700;color:var(--navy);margin:14px 0 5px;font-size:.93rem}
+input[type=text],input[type=url],input[type=password],textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:74px;resize:vertical}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:10px 24px;font:inherit;font-weight:700;cursor:pointer;margin:6px 0 6px 8px}
+.btn:hover{background:#1f6cc9}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.danger{background:var(--bad)}
+.note{color:var(--muted);line-height:1.85}
+ol.note{padding-inline-start:22px}
+.msg{padding:12px 16px;border-radius:12px;margin:14px 0;display:none;line-height:1.7}
+.msg.ok{display:block;background:#e6f6ef;color:var(--ok)}
+.msg.err{display:block;background:#fdeceb;color:var(--bad)}
+.prow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;flex-wrap:wrap}
+.prow b{color:var(--navy)}.prow .sp{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+code{background:var(--sky);padding:1px 7px;border-radius:6px;direction:ltr;display:inline-block}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🔐 لوحة تحكم معرض أعمالي</h1>
+<p class="note">هذه الصفحة خاصة بك يا وليد، ورابطها غير معروض في الموقع العام. وحتى لو وصل أحد إلى هذا الرابط، <b>لن يستطيع تعديل أي شيء</b> بدون رمز GitHub الخاص بك، لأن كل حفظ يتم عبر حسابك أنت.</p>
+
+<div class="card" id="gate">
+<h2>تسجيل الدخول برمز GitHub</h2>
+<label for="token">رمز الوصول الشخصي (Fine-grained personal access token)</label>
+<input type="password" id="token" autocomplete="off" placeholder="github_pat_…">
+<button class="btn" id="loginBtn" type="button">تحقق وادخل</button>
+<button class="btn ghost" id="forgetBtn" type="button">حذف الرمز من هذا الجهاز</button>
+<div class="msg" id="gateMsg"></div>
+<h3>كيف تنشئ الرمز؟ (مرة واحدة فقط)</h3>
+<ol class="note">
+<li>افتح GitHub من المتصفح وسجّل دخولك بحسابك <code>waleed493</code></li>
+<li>اذهب إلى: صورتك الشخصية ← <b>Settings</b> ← <b>Developer settings</b> ← <b>Personal access tokens</b> ← <b>Fine-grained tokens</b></li>
+<li>اضغط <b>Generate new token</b> وسمّه مثلاً: <code>portfolio-admin</code></li>
+<li>عند <b>Repository access</b> اختر <b>Only select repositories</b> ثم اختر مستودع <code>waleed493.github.io</code> فقط</li>
+<li>عند <b>Permissions ← Repository permissions</b> اجعل <b>Contents</b> على <b>Read and write</b>، واترك الباقي كما هو</li>
+<li>اضغط <b>Generate token</b> وانسخ الرمز والصقه في الخانة فوق</li>
+</ol>
+<p class="note">الرمز يُحفظ في متصفح هذا الجهاز فقط، ولا يُرسل إلا إلى <code>api.github.com</code>، ولا يظهر في الموقع أو المستودع. لا تشاركه مع أي أحد.</p>
+</div>
+
+<div id="panel" hidden>
+<div class="msg" id="panelMsg"></div>
+
+<div class="card">
+<h2>الملف التعريفي</h2>
+<div class="grid2">
+<div><label>الاسم (عربي)</label><input type="text" id="pf_name_ar"></div>
+<div><label>الاسم (إنجليزي)</label><input type="text" id="pf_name_en"></div>
+<div><label>المسمى (عربي)</label><input type="text" id="pf_title_ar"></div>
+<div><label>المسمى (إنجليزي)</label><input type="text" id="pf_title_en"></div>
+</div>
+<label>نبذة حول المعرض (عربي)</label><textarea id="pf_about_ar"></textarea>
+<label>نبذة حول المعرض (إنجليزي)</label><textarea id="pf_about_en"></textarea>
+<label>رابط LinkedIn</label><input type="url" id="pf_linkedin" dir="ltr">
+</div>
+
+<div class="card">
+<h2>المشاريع</h2>
+<div id="plist"></div>
+<button class="btn ghost" id="addBtn" type="button">➕ إضافة مشروع جديد</button>
+</div>
+
+<div class="card" id="editor" hidden>
+<h2 id="edTitle">تعديل مشروع</h2>
+<div class="grid2">
+<div><label>اسم المشروع (عربي) *</label><input type="text" id="p_title_ar"></div>
+<div><label>اسم المشروع (إنجليزي)</label><input type="text" id="p_title_en"></div>
+<div><label>الشعار (عربي)</label><input type="text" id="p_slogan_ar"></div>
+<div><label>الشعار (إنجليزي)</label><input type="text" id="p_slogan_en"></div>
+<div><label>التصنيف (عربي)</label><input type="text" id="p_category_ar"></div>
+<div><label>التصنيف (إنجليزي)</label><input type="text" id="p_category_en"></div>
+<div><label>رابط المشروع *</label><input type="url" id="p_url" dir="ltr"></div>
+<div><label>معرّف المشروع (إنجليزي، بدون مسافات)</label><input type="text" id="p_id" dir="ltr"></div>
+</div>
+<label><input type="checkbox" id="p_featured"> مشروع مميز يظهر في «أبرز المشاريع»</label>
+<label>الوصف المختصر (عربي)</label><textarea id="p_desc_ar"></textarea>
+<label>الوصف المختصر (إنجليزي)</label><textarea id="p_desc_en"></textarea>
+<label>فكرة المشروع (عربي)</label><textarea id="p_idea_ar"></textarea>
+<label>فكرة المشروع (إنجليزي)</label><textarea id="p_idea_en"></textarea>
+<label>المشكلة أو الحاجة (عربي)</label><textarea id="p_problem_ar"></textarea>
+<label>المشكلة أو الحاجة (إنجليزي)</label><textarea id="p_problem_en"></textarea>
+<div class="grid2">
+<div><label>الأهداف (عربي) — كل هدف في سطر</label><textarea id="p_goals_ar"></textarea></div>
+<div><label>الأهداف (إنجليزي) — كل هدف في سطر</label><textarea id="p_goals_en"></textarea></div>
+<div><label>المميزات (عربي) — كل ميزة في سطر</label><textarea id="p_features_ar"></textarea></div>
+<div><label>المميزات (إنجليزي) — كل ميزة في سطر</label><textarea id="p_features_en"></textarea></div>
+<div><label>الأقسام (عربي) — كل قسم في سطر</label><textarea id="p_sections_ar"></textarea></div>
+<div><label>الأقسام (إنجليزي) — كل قسم في سطر</label><textarea id="p_sections_en"></textarea></div>
+<div><label>أرقام/إحصائيات (عربي)</label><input type="text" id="p_stats_ar"></div>
+<div><label>أرقام/إحصائيات (إنجليزي)</label><input type="text" id="p_stats_en"></div>
+</div>
+<label>رابط صورة الغلاف (اتركه فارغاً لعرض تصميم افتراضي)</label>
+<input type="url" id="p_cover" dir="ltr">
+<label>روابط صور المعرض — كل رابط في سطر</label>
+<textarea id="p_gallery" dir="ltr"></textarea>
+<label>أو ارفع صورة من جهازك (تُحفظ في portfolio/images وتُضاف للمعرض)</label>
+<input type="file" id="p_upload" accept="image/*">
+<button class="btn ghost" id="uploadBtn" type="button">رفع الصورة</button>
+<div>
+<button class="btn" id="saveProjectBtn" type="button">حفظ المشروع في القائمة</button>
+<button class="btn ghost" id="cancelEditBtn" type="button">إلغاء</button>
+</div>
+<p class="note">بعد حفظ المشروع في القائمة، اضغط «نشر كل التعديلات» بالأسفل لتصل إلى الموقع العام.</p>
+</div>
+
+<div class="card">
+<button class="btn" id="publishBtn" type="button">🚀 نشر كل التعديلات على الموقع</button>
+<button class="btn ghost" id="logoutBtn" type="button">تسجيل الخروج وحذف الرمز</button>
+<p class="note">النشر يحفظ ملف <code>public/portfolio/data.json</code> في مستودعك، ويظهر التعديل في الموقع العام خلال دقيقة تقريباً.</p>
+</div>
+</div>
+</div>
+
+<script>
+"use strict";
+var OWNER="waleed493",REPO="waleed493.github.io",BRANCH="main";
+var DATA_PATH="public/portfolio/data.json";
+var token=localStorage.getItem("portfolio-admin-token")||"";
+var data=null,editIdx=-1;
+function $(id){return document.getElementById(id)}
+function msg(id,text,ok){var m=$(id);m.textContent=text;m.className="msg "+(ok?"ok":"err")}
+function api(path,opts){
+  opts=opts||{};opts.headers=Object.assign({"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},opts.headers||{});
+  return fetch("https://api.github.com"+path,opts).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(j){
+      if(!r.ok)throw new Error((j&&j.message)||("HTTP "+r.status));return j});
+  });
+}
+function b64encUtf8(s){var b=new TextEncoder().encode(s),bin="";b.forEach(function(c){bin+=String.fromCharCode(c)});return btoa(bin)}
+function b64decUtf8(s){var bin=atob(s.replace(/\s/g,"")),b=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b)}
+function lines(v){return v.split("\n").map(function(x){return x.trim()}).filter(Boolean)}
+function joinLines(a){return (a||[]).join("\n")}
+
+function validateAndLoad(){
+  if(!token){msg("gateMsg","الصق الرمز أولاً.",false);return Promise.resolve()}
+  $("loginBtn").disabled=true;
+  return api("/repos/"+OWNER+"/"+REPO).then(function(repo){
+    if(!repo.permissions||!repo.permissions.push)
+      throw new Error("الرمز صالح لكنه لا يملك صلاحية الكتابة على هذا المستودع. تأكد أن Contents على Read and write وأن المستودع المختار هو "+REPO);
+    return api("/repos/"+OWNER+"/"+REPO+"/contents/"+DATA_PATH+"?ref="+BRANCH);
+  }).then(function(file){
+    data=JSON.parse(b64decUtf8(file.content));
+    localStorage.setItem("portfolio-admin-token",token);
+    $("gate").hidden=true;$("panel").hidden=false;
+    fillProfile();renderList();
+    msg("panelMsg","تم تسجيل الدخول بنجاح. عدّل ما تريد ثم اضغط «نشر كل التعديلات».",true);
+  }).catch(function(e){
+    msg("gateMsg","لم يتم الدخول: "+e.message,false);
+  }).then(function(){$("loginBtn").disabled=false});
+}
+$("loginBtn").onclick=function(){token=$("token").value.trim();validateAndLoad()};
+$("forgetBtn").onclick=function(){localStorage.removeItem("portfolio-admin-token");token="";$("token").value="";msg("gateMsg","تم حذف الرمز من هذا الجهاز.",true)};
+$("logoutBtn").onclick=function(){localStorage.removeItem("portfolio-admin-token");location.reload()};
+
+var PF=["name_ar","name_en","title_ar","title_en","about_ar","about_en","linkedin"];
+function fillProfile(){PF.forEach(function(k){$("pf_"+k).value=data.profile[k]||""})}
+function readProfile(){PF.forEach(function(k){data.profile[k]=$("pf_"+k).value.trim()})}
+
+function renderList(){
+  var box=$("plist");box.textContent="";
+  data.projects.forEach(function(p,i){
+    var row=document.createElement("div");row.className="prow";
+    var b=document.createElement("b");b.textContent=(p.featured?"★ ":"")+(p.title_ar||p.title_en||p.id);
+    var sp=document.createElement("span");sp.className="sp";
+    var ed=document.createElement("button");ed.className="btn ghost";ed.type="button";ed.textContent="تعديل";
+    ed.onclick=function(){openEditor(i)};
+    var del=document.createElement("button");del.className="btn danger";del.type="button";del.textContent="حذف";
+    del.onclick=function(){
+      if(confirm("حذف مشروع «"+(p.title_ar||p.id)+"» من القائمة؟ لن يُنشر الحذف إلا بعد ضغط زر النشر.")){
+        data.projects.splice(i,1);$("editor").hidden=true;renderList();
+        msg("panelMsg","تم الحذف من القائمة. اضغط «نشر كل التعديلات» لتطبيق الحذف على الموقع.",true);
+      }};
+    row.appendChild(b);row.appendChild(sp);row.appendChild(ed);row.appendChild(del);
+    box.appendChild(row);
+  });
+  if(!data.projects.length)box.textContent="لا توجد مشاريع بعد.";
+}
+var FIELDS=["id","title_ar","title_en","slogan_ar","slogan_en","category_ar","category_en","url","desc_ar","desc_en","idea_ar","idea_en","problem_ar","problem_en","stats_ar","stats_en","cover"];
+var LISTF=["goals_ar","goals_en","features_ar","features_en","sections_ar","sections_en"];
+function openEditor(i){
+  editIdx=i;var p=i>=0?data.projects[i]:{};
+  $("edTitle").textContent=i>=0?"تعديل مشروع":"مشروع جديد";
+  FIELDS.forEach(function(k){$("p_"+k).value=p[k]||""});
+  LISTF.forEach(function(k){$("p_"+k).value=joinLines(p[k])});
+  $("p_gallery").value=joinLines(p.gallery);
+  $("p_featured").checked=!!p.featured;
+  $("editor").hidden=false;
+  $("editor").scrollIntoView({behavior:"smooth"});
+}
+$("addBtn").onclick=function(){openEditor(-1)};
+$("cancelEditBtn").onclick=function(){$("editor").hidden=true};
+$("saveProjectBtn").onclick=function(){
+  var p={};
+  FIELDS.forEach(function(k){p[k]=$("p_"+k).value.trim()});
+  LISTF.forEach(function(k){p[k]=lines($("p_"+k).value)});
+  p.gallery=lines($("p_gallery").value);
+  p.featured=$("p_featured").checked;
+  if(!p.title_ar||!p.url){msg("panelMsg","اسم المشروع ورابطه مطلوبان.",false);return}
+  if(!p.id)p.id="project-"+Date.now();
+  p.id=p.id.replace(/[^a-zA-Z0-9-_]/g,"-");
+  if(editIdx>=0)data.projects[editIdx]=p;else data.projects.push(p);
+  $("editor").hidden=true;renderList();
+  msg("panelMsg","تم حفظ المشروع في القائمة. اضغط «نشر كل التعديلات» ليظهر على الموقع العام.",true);
+};
+$("uploadBtn").onclick=function(){
+  var inp=$("p_upload");if(!inp.files||!inp.files[0]){msg("panelMsg","اختر صورة أولاً.",false);return}
+  var file=inp.files[0];
+  var safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+  var path="public/portfolio/images/"+Date.now()+"-"+safe;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var b64=String(reader.result).split(",")[1];
+    $("uploadBtn").disabled=true;
+    api("/repos/"+OWNER+"/"+REPO+"/contents/"+path,{method:"PUT",body:JSON.stringify({
+      message:"رفع صورة لمعرض الأعمال: "+safe,content:b64,branch:BRANCH})})
+    .then(function(){
+      var url="https://"+OWNER+".github.io/"+path.replace("public/","");
+      var gal=$("p_gallery");gal.value=(gal.value?gal.value+"\n":"")+url;
+      if(!$("p_cover").value)$("p_cover").value=url;
+      msg("panelMsg","تم رفع الصورة وإضافتها. احفظ المشروع ثم انشر التعديلات.",true);
+    }).catch(function(e){msg("panelMsg","فشل الرفع: "+e.message,false)})
+    .then(function(){$("uploadBtn").disabled=false});
+  };
+  reader.readAsDataURL(file);
+};
+$("publishBtn").onclick=function(){
+  readProfile();
+  $("publishBtn").disabled=true;
+  api("/repos/"+OWNER+"/"+REPO+"/contents/"+DATA_PATH+"?ref="+BRANCH).then(function(file){
+    return api("/repos/"+OWNER+"/"+REPO+"/contents/"+DATA_PATH,{method:"PUT",body:JSON.stringify({
+      message:"تحديث معرض الأعمال من لوحة التحكم",
+      content:b64encUtf8(JSON.stringify(data,null,2)),
+      sha:file.sha,branch:BRANCH})});
+  }).then(function(){
+    msg("panelMsg","✅ تم النشر بنجاح. سيظهر التعديل في الموقع العام خلال دقيقة تقريباً.",true);
+  }).catch(function(e){msg("panelMsg","فشل النشر: "+e.message,false)})
+  .then(function(){$("publishBtn").disabled=false});
+};
+if(token){$("token").value=token;validateAndLoad()}
+</script>
+</body>
+</html>
