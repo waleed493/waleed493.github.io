@@ -88,6 +88,8 @@ code{background:var(--sky);padding:1px 7px;border-radius:6px;direction:ltr;displ
 <div><label>التصنيف (عربي)</label><input type="text" id="p_category_ar"></div>
 <div><label>التصنيف (إنجليزي)</label><input type="text" id="p_category_en"></div>
 <div><label>رابط المشروع *</label><input type="url" id="p_url" dir="ltr"></div>
+<div><label>رابط استعراض ملف (PDF) — اختياري</label><input type="text" id="p_fileUrl" dir="ltr"></div>
+<div><label>رابط تحميل الملف — اختياري</label><input type="text" id="p_downloadUrl" dir="ltr"></div>
 <div><label>معرّف المشروع (إنجليزي، بدون مسافات)</label><input type="text" id="p_id" dir="ltr"></div>
 </div>
 <label><input type="checkbox" id="p_featured"> مشروع مميز يظهر في «أبرز المشاريع»</label>
@@ -194,7 +196,7 @@ function renderList(){
   });
   if(!data.projects.length)box.textContent="لا توجد مشاريع بعد.";
 }
-var FIELDS=["id","title_ar","title_en","slogan_ar","slogan_en","category_ar","category_en","url","desc_ar","desc_en","idea_ar","idea_en","problem_ar","problem_en","stats_ar","stats_en","cover"];
+var FIELDS=["id","title_ar","title_en","slogan_ar","slogan_en","category_ar","category_en","url","fileUrl","downloadUrl","desc_ar","desc_en","idea_ar","idea_en","problem_ar","problem_en","stats_ar","stats_en","cover"];
 var LISTF=["goals_ar","goals_en","features_ar","features_en","sections_ar","sections_en"];
 function openEditor(i){
   editIdx=i;var p=i>=0?data.projects[i]:{};

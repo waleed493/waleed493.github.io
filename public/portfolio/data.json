@@ -1,154 +1,228 @@
 {
- "profile": {
-  "about_ar": "هذا المعرض مساحة أستعرض فيها المشاريع الرقمية والتقنية التي أنشأتها وطوّرتها، وأشارك من خلالها أفكاري وتجاربي في بناء منتجات تفاعلية ومحتوى معرفي عربي. كل مشروع هنا بدأ بفكرة، ثم تحوّل إلى تجربة حقيقية يمكن زيارتها واستكشافها.",
-  "about_en": "This portfolio is where I showcase the digital and technical projects I have created and developed, sharing my ideas and experiments in building interactive products and Arabic knowledge content. Every project here started as an idea, then became a real experience you can visit and explore.",
-  "linkedin": "https://www.linkedin.com/in/%D9%88%D9%84%D9%8A%D8%AF-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%D9%8A-63a35b318",
-  "name_ar": "وليد",
-  "name_en": "Waleed",
-  "title_ar": "مبتكر ومطوّر مشاريع رقمية وتقنية",
-  "title_en": "Creator and developer of digital and technical projects"
- },
- "projects": [
-  {
-   "category_ar": "منصة تفاعلية",
-   "category_en": "Interactive platform",
-   "cover": "images/device-technician-desktop.svg",
-   "desc_ar": "منصة تفاعلية لتعلم صيانة الأجهزة وفهم مكوناتها، تتيح استكشاف قطع الكمبيوتر والطابعة واللابتوب والراوتر والشاشة وغيرها بشكل ثلاثي الأبعاد، مع شرح وظيفة كل قطعة وأعراض أعطالها، بالإضافة إلى وضع التركيب العملي وقسم المشاكل والحلول وقسم التشخيص خطوة بخطوة.",
-   "desc_en": "An interactive platform for learning device maintenance and understanding components, letting you explore parts of computers, printers, laptops, routers, screens and more in 3D, with an explanation of each part's function and fault symptoms, plus a hands-on assembly mode, a problems-and-solutions section, and step-by-step diagnosis.",
-   "featured": true,
-   "features_ar": [
-    "استكشاف مكونات الأجهزة بتقنية ثلاثية الأبعاد",
-    "عرض تفاصيل القطع ووظائفها",
-    "التعرف على أعراض الأعطال",
-    "تجربة فك وتركيب مكونات الأجهزة",
-    "قسم المشاكل التقنية والحلول",
-    "التشخيص التفاعلي للأعطال",
-    "تجربة تعليمية تفاعلية"
-   ],
-   "features_en": [
-    "Explore device components in 3D",
-    "View part details and functions",
-    "Recognize fault symptoms",
-    "Practice disassembling and assembling components",
-    "Technical problems and solutions section",
-    "Interactive fault diagnosis",
-    "An interactive learning experience"
-   ],
-   "gallery": [
-    "images/device-technician-desktop.svg",
-    "images/device-technician-mobile.svg"
-   ],
-   "goals_ar": [
-    "تبسيط فهم مكونات الأجهزة ووظائفها",
-    "ربط كل قطعة بأعراض أعطالها الشائعة",
-    "التدرّب العملي على الفك والتركيب في بيئة آمنة",
-    "بناء مهارة التشخيص خطوة بخطوة"
-   ],
-   "goals_en": [
-    "Simplify understanding of device components and their functions",
-    "Connect each part with its common fault symptoms",
-    "Practice disassembly and assembly in a safe environment",
-    "Build step-by-step diagnostic skill"
-   ],
-   "id": "device-technician",
-   "idea_ar": "تحويل تعلّم صيانة الأجهزة من شرح نظري إلى تجربة بصرية تفاعلية: ترى القطعة، تفهم وظيفتها، وتتدرّب على فكّها وتركيبها وتشخيص أعطالها بنفسك.",
-   "idea_en": "Turning device-maintenance learning from theory into an interactive visual experience: you see the part, understand its function, and practice assembling it and diagnosing its faults yourself.",
-   "problem_ar": "مكونات الأجهزة وأعطالها تبدو معقدة ومخيفة لكثير من المتعلمين، والشرح النصي وحده لا يكفي لفهم شكل القطعة ومكانها وعلاقتها ببقية الجهاز.",
-   "problem_en": "Device components and their faults look complex and intimidating to many learners, and text alone is not enough to understand a part's shape, place, and relation to the rest of the device.",
-   "sections_ar": [
-    "الكمبيوتر",
-    "الطابعة",
-    "اللابتوب",
-    "الراوتر",
-    "الشاشة",
-    "وضع التركيب العملي",
-    "المشاكل والحلول",
-    "التشخيص خطوة بخطوة"
-   ],
-   "sections_en": [
-    "Computer",
-    "Printer",
-    "Laptop",
-    "Router",
-    "Screen",
-    "Hands-on assembly mode",
-    "Problems and solutions",
-    "Step-by-step diagnosis"
-   ],
-   "slogan_ar": "الصيانة تبدأ بفهم القطعة",
-   "slogan_en": "Maintenance begins with understanding the part",
-   "stats_ar": "",
-   "stats_en": "",
-   "title_ar": "فني الأجهزة",
-   "title_en": "Device Technician",
-   "url": "https://waleed493.github.io/it/"
+  "profile": {
+    "about_ar": "هذا المعرض مساحة أستعرض فيها المشاريع الرقمية والتقنية التي أنشأتها وطوّرتها، وأشارك من خلالها أفكاري وتجاربي في بناء منتجات تفاعلية ومحتوى معرفي عربي. كل مشروع هنا بدأ بفكرة، ثم تحوّل إلى تجربة حقيقية يمكن زيارتها واستكشافها.",
+    "about_en": "This portfolio is where I showcase the digital and technical projects I have created and developed, sharing my ideas and experiments in building interactive products and Arabic knowledge content. Every project here started as an idea, then became a real experience you can visit and explore.",
+    "linkedin": "https://www.linkedin.com/in/%D9%88%D9%84%D9%8A%D8%AF-%D8%A7%D9%84%D8%AD%D8%B1%D8%A8%D9%8A-63a35b318",
+    "name_ar": "وليد",
+    "name_en": "Waleed",
+    "title_ar": "مبتكر ومطوّر مشاريع رقمية وتقنية",
+    "title_en": "Creator and developer of digital and technical projects"
   },
-  {
-   "category_ar": "مدونة معرفية",
-   "category_en": "Knowledge blog",
-   "cover": "images/knowledge-horizon-desktop.svg",
-   "desc_ar": "مدونة عربية تهتم بنشر المعرفة والمحتوى الثقافي والتقني، وتغطي مجالات التقنية والأمن الرقمي والتطوير المهني واكتشف وتعلم.",
-   "desc_en": "An Arabic blog dedicated to sharing knowledge and cultural and technical content, covering technology, digital security, professional development, and discover-and-learn topics.",
-   "featured": true,
-   "features_ar": [
-    "56 مقالاً منشوراً",
-    "5 أقسام معرفية",
-    "9 مقالات مميزة",
-    "خريطة معرفة تفاعلية تربط المقالات ببعضها",
-    "تصفح تفاعلي للمحتوى",
-    "فكرة اليوم"
-   ],
-   "features_en": [
-    "56 published articles",
-    "5 knowledge sections",
-    "9 featured articles",
-    "An interactive knowledge map linking articles together",
-    "Interactive content browsing",
-    "Idea of the day"
-   ],
-   "gallery": [
-    "images/knowledge-horizon-desktop.svg",
-    "images/knowledge-horizon-articles.svg",
-    "images/knowledge-horizon-mobile.svg"
-   ],
-   "goals_ar": [
-    "نشر محتوى عربي موثوق ومبسط",
-    "تغطية التقنية والأمن الرقمي والتطوير المهني والثقافة",
-    "جعل استكشاف المقالات تجربة تفاعلية ممتعة",
-    "تشجيع التعلم الذاتي المستمر"
-   ],
-   "goals_en": [
-    "Publish trusted, simplified Arabic content",
-    "Cover technology, digital security, professional development, and culture",
-    "Make exploring articles an enjoyable interactive experience",
-    "Encourage continuous self-learning"
-   ],
-   "id": "knowledge-horizon",
-   "idea_ar": "مدونة عربية تقدّم محتوى موثوقاً ومبسطاً، مع خريطة معرفة تفاعلية تربط المقالات ببعضها كنجوم متصلة، بحيث تتحول القراءة إلى رحلة استكشاف.",
-   "idea_en": "An Arabic blog offering trusted, simplified content, with an interactive knowledge map that connects articles like linked stars, turning reading into a journey of exploration.",
-   "problem_ar": "المحتوى العربي الجيد في التقنية والثقافة والتطوير متناثر، وكثير منه إما معقد أو سطحي، فيصعب على القارئ أن يجد مساراً واضحاً وممتعاً للتعلم.",
-   "problem_en": "Good Arabic content on technology, culture, and development is scattered, and much of it is either overly complex or shallow, making it hard for readers to find a clear, enjoyable learning path.",
-   "sections_ar": [
-    "عالم التقنية",
-    "المعرفة والثقافة",
-    "التطوير المهني",
-    "الأمن الرقمي",
-    "اكتشف وتعلم"
-   ],
-   "sections_en": [
-    "World of Technology",
-    "Knowledge and Culture",
-    "Professional Development",
-    "Digital Security",
-    "Discover and Learn"
-   ],
-   "slogan_ar": "المعرفة تبدأ بفكرة",
-   "slogan_en": "Knowledge begins with an idea",
-   "stats_ar": "56 مقالاً · 5 أقسام · 9 مقالات مميزة",
-   "stats_en": "56 articles · 5 sections · 9 featured articles",
-   "title_ar": "أفق المعرفة",
-   "title_en": "Knowledge Horizon",
-   "url": "https://waleed493.github.io"
-  }
- ]
+  "projects": [
+    {
+      "category_ar": "منصة تفاعلية",
+      "category_en": "Interactive platform",
+      "cover": "images/device-technician-desktop.svg",
+      "desc_ar": "منصة تفاعلية لتعلم صيانة الأجهزة وفهم مكوناتها، تتيح استكشاف قطع الكمبيوتر والطابعة واللابتوب والراوتر والشاشة وغيرها بشكل ثلاثي الأبعاد، مع شرح وظيفة كل قطعة وأعراض أعطالها، بالإضافة إلى وضع التركيب العملي وقسم المشاكل والحلول وقسم التشخيص خطوة بخطوة.",
+      "desc_en": "An interactive platform for learning device maintenance and understanding components, letting you explore parts of computers, printers, laptops, routers, screens and more in 3D, with an explanation of each part's function and fault symptoms, plus a hands-on assembly mode, a problems-and-solutions section, and step-by-step diagnosis.",
+      "featured": true,
+      "features_ar": [
+        "استكشاف مكونات الأجهزة بتقنية ثلاثية الأبعاد",
+        "عرض تفاصيل القطع ووظائفها",
+        "التعرف على أعراض الأعطال",
+        "تجربة فك وتركيب مكونات الأجهزة",
+        "قسم المشاكل التقنية والحلول",
+        "التشخيص التفاعلي للأعطال",
+        "تجربة تعليمية تفاعلية"
+      ],
+      "features_en": [
+        "Explore device components in 3D",
+        "View part details and functions",
+        "Recognize fault symptoms",
+        "Practice disassembling and assembling components",
+        "Technical problems and solutions section",
+        "Interactive fault diagnosis",
+        "An interactive learning experience"
+      ],
+      "gallery": [
+        "images/device-technician-desktop.svg",
+        "images/device-technician-mobile.svg"
+      ],
+      "goals_ar": [
+        "تبسيط فهم مكونات الأجهزة ووظائفها",
+        "ربط كل قطعة بأعراض أعطالها الشائعة",
+        "التدرّب العملي على الفك والتركيب في بيئة آمنة",
+        "بناء مهارة التشخيص خطوة بخطوة"
+      ],
+      "goals_en": [
+        "Simplify understanding of device components and their functions",
+        "Connect each part with its common fault symptoms",
+        "Practice disassembly and assembly in a safe environment",
+        "Build step-by-step diagnostic skill"
+      ],
+      "id": "device-technician",
+      "idea_ar": "تحويل تعلّم صيانة الأجهزة من شرح نظري إلى تجربة بصرية تفاعلية: ترى القطعة، تفهم وظيفتها، وتتدرّب على فكّها وتركيبها وتشخيص أعطالها بنفسك.",
+      "idea_en": "Turning device-maintenance learning from theory into an interactive visual experience: you see the part, understand its function, and practice assembling it and diagnosing its faults yourself.",
+      "problem_ar": "مكونات الأجهزة وأعطالها تبدو معقدة ومخيفة لكثير من المتعلمين، والشرح النصي وحده لا يكفي لفهم شكل القطعة ومكانها وعلاقتها ببقية الجهاز.",
+      "problem_en": "Device components and their faults look complex and intimidating to many learners, and text alone is not enough to understand a part's shape, place, and relation to the rest of the device.",
+      "sections_ar": [
+        "الكمبيوتر",
+        "الطابعة",
+        "اللابتوب",
+        "الراوتر",
+        "الشاشة",
+        "وضع التركيب العملي",
+        "المشاكل والحلول",
+        "التشخيص خطوة بخطوة"
+      ],
+      "sections_en": [
+        "Computer",
+        "Printer",
+        "Laptop",
+        "Router",
+        "Screen",
+        "Hands-on assembly mode",
+        "Problems and solutions",
+        "Step-by-step diagnosis"
+      ],
+      "slogan_ar": "الصيانة تبدأ بفهم القطعة",
+      "slogan_en": "Maintenance begins with understanding the part",
+      "stats_ar": "",
+      "stats_en": "",
+      "title_ar": "فني الأجهزة",
+      "title_en": "Device Technician",
+      "url": "https://waleed493.github.io/it/"
+    },
+    {
+      "category_ar": "مدونة معرفية",
+      "category_en": "Knowledge blog",
+      "cover": "images/knowledge-horizon-desktop.svg",
+      "desc_ar": "مدونة عربية تهتم بنشر المعرفة والمحتوى الثقافي والتقني، وتغطي مجالات التقنية والأمن الرقمي والتطوير المهني واكتشف وتعلم.",
+      "desc_en": "An Arabic blog dedicated to sharing knowledge and cultural and technical content, covering technology, digital security, professional development, and discover-and-learn topics.",
+      "featured": true,
+      "features_ar": [
+        "56 مقالاً منشوراً",
+        "5 أقسام معرفية",
+        "9 مقالات مميزة",
+        "خريطة معرفة تفاعلية تربط المقالات ببعضها",
+        "تصفح تفاعلي للمحتوى",
+        "فكرة اليوم"
+      ],
+      "features_en": [
+        "56 published articles",
+        "5 knowledge sections",
+        "9 featured articles",
+        "An interactive knowledge map linking articles together",
+        "Interactive content browsing",
+        "Idea of the day"
+      ],
+      "gallery": [
+        "images/knowledge-horizon-desktop.svg",
+        "images/knowledge-horizon-articles.svg",
+        "images/knowledge-horizon-mobile.svg"
+      ],
+      "goals_ar": [
+        "نشر محتوى عربي موثوق ومبسط",
+        "تغطية التقنية والأمن الرقمي والتطوير المهني والثقافة",
+        "جعل استكشاف المقالات تجربة تفاعلية ممتعة",
+        "تشجيع التعلم الذاتي المستمر"
+      ],
+      "goals_en": [
+        "Publish trusted, simplified Arabic content",
+        "Cover technology, digital security, professional development, and culture",
+        "Make exploring articles an enjoyable interactive experience",
+        "Encourage continuous self-learning"
+      ],
+      "id": "knowledge-horizon",
+      "idea_ar": "مدونة عربية تقدّم محتوى موثوقاً ومبسطاً، مع خريطة معرفة تفاعلية تربط المقالات ببعضها كنجوم متصلة، بحيث تتحول القراءة إلى رحلة استكشاف.",
+      "idea_en": "An Arabic blog offering trusted, simplified content, with an interactive knowledge map that connects articles like linked stars, turning reading into a journey of exploration.",
+      "problem_ar": "المحتوى العربي الجيد في التقنية والثقافة والتطوير متناثر، وكثير منه إما معقد أو سطحي، فيصعب على القارئ أن يجد مساراً واضحاً وممتعاً للتعلم.",
+      "problem_en": "Good Arabic content on technology, culture, and development is scattered, and much of it is either overly complex or shallow, making it hard for readers to find a clear, enjoyable learning path.",
+      "sections_ar": [
+        "عالم التقنية",
+        "المعرفة والثقافة",
+        "التطوير المهني",
+        "الأمن الرقمي",
+        "اكتشف وتعلم"
+      ],
+      "sections_en": [
+        "World of Technology",
+        "Knowledge and Culture",
+        "Professional Development",
+        "Digital Security",
+        "Discover and Learn"
+      ],
+      "slogan_ar": "المعرفة تبدأ بفكرة",
+      "slogan_en": "Knowledge begins with an idea",
+      "stats_ar": "56 مقالاً · 5 أقسام · 9 مقالات مميزة",
+      "stats_en": "56 articles · 5 sections · 9 featured articles",
+      "title_ar": "أفق المعرفة",
+      "title_en": "Knowledge Horizon",
+      "url": "https://waleed493.github.io"
+    },
+    {
+      "id": "computer-support-guide",
+      "title_ar": "دليل الدعم الفني للحاسب – الأساسيات والمهارات التطبيقية",
+      "title_en": "Computer Support Guide – Fundamentals and Applied Skills",
+      "slogan_ar": "دليل نظري وتطبيقي متكامل لصيانة الأجهزة، إدارة أنظمة التشغيل، حل مشكلات الشبكات، وتشغيل أنظمة الدعم الفني",
+      "slogan_en": "A complete theoretical and applied guide to device maintenance, operating-system management, network troubleshooting, and running technical-support systems",
+      "category_ar": "المشاريع التقنية والتوثيقية",
+      "category_en": "Technical & documentation projects",
+      "url": "guide/",
+      "fileUrl": "guide/",
+      "downloadUrl": "guide/?download=1",
+      "featured": true,
+      "cover": "images/guide-cover.svg",
+      "gallery": [
+        "images/guide-cover-page.svg",
+        "images/guide-contents.svg",
+        "images/guide-hardware.svg",
+        "images/guide-os.svg",
+        "images/guide-networks.svg",
+        "images/guide-commands.svg"
+      ],
+      "desc_ar": "دليل تقني يهدف إلى تقديم محتوى معرفي وتطبيقي في مجال الدعم الفني للحاسب، ويستعرض أساسيات الدعم الفني والمهارات المرتبطة بصيانة أجهزة الحاسب، وأنظمة التشغيل، والشبكات، واستكشاف الأعطال التقنية وحل المشكلات.",
+      "desc_en": "A technical guide offering knowledge-based and applied content in computer support, covering support fundamentals and the skills related to computer maintenance, operating systems, networks, and technical troubleshooting and problem-solving.",
+      "idea_ar": "صُمّم هذا الدليل التخصصي ليكون مرجعاً عملياً وعلمياً لكل من ينتمي إلى مجال الدعم الفني للحاسب، سواء في بيئات العمل المؤسسية أو مراكز الصيانة أو الدعم الفني الميداني؛ إذ يجمع بين التأصيل العلمي السليم والمهارات التطبيقية في أربعة محاور متكاملة تبدأ من المكونات المادية والصيانة الوقائية، مروراً بأنظمة التشغيل والبرمجيات وإدارة الصلاحيات، وصولاً إلى أساسيات الاتصال وحل مشكلات الشبكة، وانتهاءً بإدارة الأجهزة الطرفية وأنظمة تذاكر الدعم الفني، معزّزاً بملحق الأوامر الشامل وبنك أسئلة شامل مع نموذج الإجابة المعتمد. الفئة المستهدفة: المتخصصون والعاملون والمهتمون بمجال الدعم الفني للحاسب بشكل عام.",
+      "idea_en": "This specialized guide was designed as a practical and scientific reference for everyone in computer support — in corporate workplaces, maintenance centers, or field support. It combines sound theory with applied skills across four integrated tracks, from hardware components and preventive maintenance, through operating systems, software and permissions management, to connectivity fundamentals and network troubleshooting, ending with peripherals and support-ticket systems — reinforced by a comprehensive commands appendix and a full question bank with an approved answer key. Audience: specialists, practitioners, and anyone interested in computer support.",
+      "problem_ar": "",
+      "problem_en": "",
+      "goals_ar": [
+        "أن يكون مرجعاً عملياً وعلمياً للعاملين في الدعم الفني للحاسب في بيئات العمل ومراكز الصيانة والدعم الميداني",
+        "الجمع بين التأصيل العلمي السليم والمهارات التطبيقية في محاور الدعم الفني الأربعة",
+        "تغطية المكونات المادية والصيانة الوقائية وأنظمة التشغيل والشبكات والأجهزة الطرفية وأنظمة التذاكر في دليل واحد",
+        "تمكين القارئ من اختبار جاهزيته المعرفية عبر بنك أسئلة شامل ونموذج إجابة معتمد"
+      ],
+      "goals_en": [
+        "Serve as a practical and scientific reference for computer-support practitioners in workplaces, maintenance centers, and field support",
+        "Combine sound theory with applied skills across the four support tracks",
+        "Cover hardware, preventive maintenance, operating systems, networks, peripherals, and ticket systems in one guide",
+        "Let readers test their readiness with a comprehensive question bank and approved answer key"
+      ],
+      "features_ar": [
+        "24 صفحة في 4 وحدات تخصصية رئيسية",
+        "ملحق شامل لأوامر الدعم الفني: CMD وPowerShell وأوامر الشبكات والتشغيل السريع (Run)",
+        "بنك أسئلة شامل من 50 سؤالاً (30 اختيار من متعدد + 20 صواب وخطأ) مع مفتاح الإجابة النموذجي الكامل",
+        "أهداف تعليمية محددة في مطلع كل وحدة تخصصية",
+        "جداول مقارنة وأشكال توضيحية لتبسيط المفاهيم والإجراءات",
+        "محتوى نظري وتطبيقي يجمع التأصيل العلمي والمهارة العملية"
+      ],
+      "features_en": [
+        "24 pages across 4 main specialized units",
+        "A comprehensive support-commands appendix: CMD, PowerShell, network commands, and Run shortcuts",
+        "A 50-question bank (30 multiple-choice + 20 true/false) with a complete model answer key",
+        "Clear learning objectives at the start of each unit",
+        "Comparison tables and illustrative figures that simplify concepts and procedures",
+        "Theoretical and applied content combining sound foundations with practical skill"
+      ],
+      "sections_ar": [
+        "الوحدة الأولى: مكونات الحاسب والصيانة الوقائية — اللوحة الأم، المعالج، الذاكرة، التخزين، مزود الطاقة، تجميع الحاسب، تشخيص أعطال العتاد",
+        "الوحدة الثانية: أنظمة التشغيل والبرمجيات — تهيئة الأقراص GPT/MBR، تثبيت أنظمة التشغيل، إدارة التعريفات والمستخدمين والصلاحيات، أدوات التشخيص",
+        "الوحدة الثالثة: أساسيات الاتصال وحل مشكلات الشبكة — أنواع الكبلات ومعايير التأريج T568A/T568B، عناوين IPv4، DNS/DHCP، أوامر فحص الاتصال",
+        "الوحدة الرابعة: الأجهزة الطرفية وأنظمة التذاكر — الطابعات المكتبية والشبكية، طابعات الباركود والملصقات، دورة حياة التذكرة، اتفاقية مستوى الخدمة SLA، مهارات التواصل",
+        "الملحق الأول: الدليل الشامل لأوامر الدعم الفني — أوامر إصلاح النظام والأقراص (CMD)، أوامر الشبكات، PowerShell، أوامر التشغيل السريع (Run)",
+        "الملحق الثاني: بنك الأسئلة الشامل ونموذج الإجابة — 50 سؤالاً تخصصياً متنوعاً مع مفتاح الإجابة النموذجي الكامل"
+      ],
+      "sections_en": [
+        "Unit 1: Computer components & preventive maintenance — motherboard, CPU, memory, storage, power supply, PC assembly, hardware fault diagnosis",
+        "Unit 2: Operating systems & software — GPT/MBR disk setup, OS installation, drivers, users & permissions, diagnostic tools",
+        "Unit 3: Connectivity & network troubleshooting — cable types, T568A/T568B crimping standards, IPv4 addressing, DNS/DHCP, connectivity-check commands",
+        "Unit 4: Peripherals & ticket systems — desktop and network printers, barcode/label printers, ticket lifecycle, SLA, communication skills",
+        "Appendix 1: The complete support-commands guide — system/disk repair (CMD), network commands, PowerShell, Run shortcuts",
+        "Appendix 2: Question bank & answer key — 50 varied specialized questions with the complete model answer key"
+      ],
+      "stats_ar": "24 صفحة · ملف PDF (1.7 MB) · 4 وحدات تخصصية + ملحقان · بنك أسئلة 50 سؤالاً",
+      "stats_en": "24 pages · PDF file (1.7 MB) · 4 specialized units + 2 appendices · 50-question bank"
+    }
+  ]
 }
