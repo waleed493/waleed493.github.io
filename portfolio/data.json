@@ -91,7 +91,7 @@
       "desc_en": "An Arabic blog dedicated to sharing knowledge and cultural and technical content, covering technology, digital security, professional development, and discover-and-learn topics.",
       "featured": true,
       "features_ar": [
-        "56 مقالاً منشوراً",
+        "74 مقالاً منشوراً",
         "5 أقسام معرفية",
         "9 مقالات مميزة",
         "خريطة معرفة تفاعلية تربط المقالات ببعضها",
@@ -99,7 +99,7 @@
         "فكرة اليوم"
       ],
       "features_en": [
-        "56 published articles",
+        "74 published articles",
         "5 knowledge sections",
         "9 featured articles",
         "An interactive knowledge map linking articles together",
@@ -144,8 +144,8 @@
       ],
       "slogan_ar": "المعرفة تبدأ بفكرة",
       "slogan_en": "Knowledge begins with an idea",
-      "stats_ar": "56 مقالاً · 5 أقسام · 9 مقالات مميزة",
-      "stats_en": "56 articles · 5 sections · 9 featured articles",
+      "stats_ar": "74 مقالاً · 5 أقسام · 9 مقالات مميزة",
+      "stats_en": "74 articles · 5 sections · 9 featured articles",
       "title_ar": "أفق المعرفة",
       "title_en": "Knowledge Horizon",
       "url": "https://waleed493.github.io"
