@@ -11,32 +11,54 @@
 <style>
 :root{--navy:#0a1f44;--navy2:#0d2a5c;--blue:#1d6fe0;--sky:#7db8f7;--ice:#eaf3fe;--ink:#12233f;--muted:#5b6b82}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#eef3f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
-header{background:linear-gradient(140deg,#081a38,var(--navy2) 60%,#123a7d);color:#fff;padding:22px 0}
-.wrap{max-width:1100px;margin:0 auto;padding:0 20px;width:100%}
-.hrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#4da3ff);display:grid;place-items:center;font-weight:700;font-size:1.15rem;flex:none}
-h1{font-size:clamp(1.15rem,2.6vw,1.55rem);line-height:1.5}
-.sub{color:#a9c6ea;font-size:.9rem}
-.actions{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:600;font-size:.94rem;padding:11px 24px;border-radius:999px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.2s}
-.btn.primary{background:linear-gradient(135deg,var(--blue),#3d8bf5);color:#fff;box-shadow:0 10px 24px rgba(29,111,224,.4)}
-.btn.primary:hover{transform:translateY(-2px)}
-.btn.ghost{border-color:rgba(255,255,255,.35);color:#fff;background:rgba(255,255,255,.05)}
-.btn.ghost:hover{background:rgba(255,255,255,.14)}
-.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
-main{flex:1;display:flex;flex-direction:column;padding:22px 0 30px}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.chip{background:#fff;border:1px solid #dbe7f4;color:var(--navy2);font-size:.85rem;font-weight:600;padding:6px 15px;border-radius:999px}
-.viewer{flex:1;min-height:72vh;background:#fff;border:1px solid #dbe7f4;border-radius:18px;overflow:hidden;box-shadow:0 18px 44px rgba(10,31,68,.13);position:relative}
-.viewer iframe{width:100%;height:100%;min-height:72vh;border:0;display:block}
-.loading{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted);background:#fff;z-index:2}
-.loading b{color:var(--navy);display:block;font-size:1.1rem;margin-bottom:8px}
-.bar{width:min(340px,80vw);height:8px;background:var(--ice);border-radius:99px;margin:18px auto 0;overflow:hidden}
+html,body{height:100%}
+body{font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#dfe8f3;color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{background:linear-gradient(140deg,#081a38,var(--navy2) 60%,#123a7d);color:#fff;padding:12px 0;flex:none}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px;width:100%}
+.hrow{display:flex;align-items:center;gap:12px}
+.mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--blue),#4da3ff);display:grid;place-items:center;font-weight:700;font-size:1.05rem;flex:none}
+h1{font-size:clamp(.98rem,2.6vw,1.3rem);line-height:1.45}
+.sub{color:#a9c6ea;font-size:.82rem}
+.back{margin-inline-start:auto;color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.05);padding:9px 18px;border-radius:999px;white-space:nowrap}
+.back:hover{background:rgba(255,255,255,.14)}
+.toolbar{flex:none;background:#fff;border-bottom:1px solid #cfdff2;box-shadow:0 6px 18px rgba(10,31,68,.08);z-index:5}
+.trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0}
+.tgroup{display:flex;align-items:center;gap:6px}
+.tsep{width:1px;height:26px;background:#dbe7f4;margin:0 2px}
+.tbtn{font:inherit;font-weight:600;font-size:.92rem;color:var(--navy2);background:var(--ice);border:1px solid #cfdff2;border-radius:10px;min-width:44px;min-height:44px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tbtn:hover{background:#d9eafe}
+.tbtn:active{transform:scale(.97)}
+.tbtn:disabled{opacity:.4;cursor:default;transform:none}
+.tbtn.primary{background:linear-gradient(135deg,var(--blue),#3d8bf5);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(29,111,224,.35)}
+.tbtn.zoom{font-size:1.25rem;line-height:1;padding:8px 0;width:46px}
+.pagebox{display:flex;align-items:center;gap:6px;font-size:.92rem;color:var(--muted);font-weight:600}
+.pagebox input{font:inherit;font-weight:700;text-align:center;width:52px;min-height:44px;border:1px solid #cfdff2;border-radius:10px;color:var(--navy);background:#fff}
+.zoomval{min-width:58px;text-align:center;font-weight:700;color:var(--navy);font-size:.95rem}
+.spacer{flex:1}
+main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.scroller{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;direction:ltr;padding:18px 10px 26px;scrollbar-gutter:stable}
+canvas#page{display:block;margin:0 auto;background:#fff;box-shadow:0 14px 40px rgba(10,31,68,.28);border-radius:4px}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted);background:#eef3f9;z-index:4}
+.overlay b{color:var(--navy);display:block;font-size:1.12rem;margin-bottom:8px}
+.bar{width:min(340px,80vw);height:8px;background:#fff;border:1px solid #dbe7f4;border-radius:99px;margin:18px auto 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),#4da3ff);border-radius:99px;transition:width .3s}
-footer{padding:18px 0 26px;text-align:center;color:var(--muted);font-size:.88rem}
-footer a{color:var(--blue);font-weight:600;text-decoration:none}
-@media(max-width:700px){.actions{margin-inline-start:0}.viewer,.viewer iframe{min-height:68vh}}
+.overlay .tbtn{margin-top:16px}
+.hint{flex:none;text-align:center;color:var(--muted);font-size:.8rem;padding:7px 12px;background:#eef3f9;border-top:1px solid #dbe7f4}
+@media(max-width:640px){
+  .sub,.longTitle{display:none}
+  header{padding:9px 0}
+  .mark{width:32px;height:32px;border-radius:9px}
+  h1{font-size:.98rem;white-space:nowrap}
+  .back{padding:7px 13px;font-size:.85rem}
+  .trow{gap:6px;padding:7px 0;justify-content:center}
+  .tsep,.spacer{display:none}
+  .tbtn{padding:6px 10px;font-size:.86rem;min-height:40px;min-width:40px}
+  .tbtn.zoom{width:42px}
+  .pagebox input{width:46px;min-height:40px}
+  .zoomval{min-width:50px}
+  .hint{font-size:.74rem;padding:5px 8px}
+  .scroller{padding:10px 6px 18px}
+}
 </style>
 </head>
 <body>
@@ -44,58 +66,230 @@ footer a{color:var(--blue);font-weight:600;text-decoration:none}
   <div class="wrap hrow">
     <span class="mark">و</span>
     <div>
-      <h1>دليل الدعم الفني للحاسب – الأساسيات والمهارات التطبيقية</h1>
-      <p class="sub">إعداد وتصميم: وليد الحربي · Computer Support Guide</p>
+      <h1>دليل الدعم الفني للحاسب<span class="longTitle"> – الأساسيات والمهارات التطبيقية</span></h1>
+      <p class="sub">إعداد وتصميم: وليد الحربي · تصفّح الدليل وكبّر وصغّر قبل التحميل</p>
     </div>
-    <div class="actions">
-      <a class="btn primary" id="dlBtn" href="#" aria-disabled="true" download="دليل الدعم الفني للحاسب.pdf">تحميل الدليل</a>
-      <a class="btn ghost" href="../">العودة إلى المعرض</a>
-    </div>
+    <a class="back" href="../"><span class="longTitle">العودة إلى </span>المعرض</a>
   </div>
 </header>
-<main class="wrap">
-  <div class="meta">
-    <span class="chip">24 صفحة</span>
-    <span class="chip">ملف PDF</span>
-    <span class="chip">1.7 MB</span>
-    <span class="chip">4 وحدات تخصصية + ملحقان</span>
-    <span class="chip">بنك أسئلة: 50 سؤالاً</span>
-  </div>
-  <div class="viewer">
-    <div class="loading" id="loading">
-      <div><b>جارٍ تجهيز الدليل…</b><span id="loadMsg">يتم تحميل ملف PDF لعرضه هنا مباشرة.</span>
-      <div class="bar"><i id="barFill"></i></div></div>
+
+<div class="toolbar" role="toolbar" aria-label="أدوات تصفح الدليل">
+  <div class="wrap trow">
+    <div class="tgroup">
+      <button class="tbtn" id="prevBtn" type="button" aria-label="الصفحة السابقة">‹ السابق</button>
+      <span class="pagebox">صفحة
+        <input id="pageInput" type="number" min="1" max="24" value="1" inputmode="numeric" aria-label="رقم الصفحة">
+        من <span id="pageTotal">24</span>
+      </span>
+      <button class="tbtn" id="nextBtn" type="button" aria-label="الصفحة التالية">التالي ›</button>
     </div>
-    <iframe id="pdfFrame" title="دليل الدعم الفني للحاسب"></iframe>
+    <span class="tsep"></span>
+    <div class="tgroup" aria-label="التكبير والتصغير">
+      <button class="tbtn zoom" id="zoomOut" type="button" aria-label="تصغير">−</button>
+      <span class="zoomval" id="zoomVal">100%</span>
+      <button class="tbtn zoom" id="zoomIn" type="button" aria-label="تكبير">+</button>
+      <button class="tbtn" id="fitBtn" type="button">ملاءمة العرض</button>
+    </div>
+    <span class="spacer"></span>
+    <a class="tbtn primary" id="dlBtn" href="#" download="دليل الدعم الفني للحاسب.pdf" aria-disabled="true">تحميل الدليل</a>
+  </div>
+</div>
+
+<main>
+  <div class="scroller" id="scroller">
+    <canvas id="page" aria-label="صفحة من الدليل"></canvas>
+  </div>
+  <div class="overlay" id="overlay">
+    <div>
+      <b id="ovTitle">جارٍ تجهيز الدليل…</b>
+      <span id="ovMsg">يتم تحميل ملف PDF لتصفحه هنا مباشرة.</span>
+      <div class="bar" id="barWrap"><i id="barFill"></i></div>
+      <div id="ovActions"></div>
+    </div>
   </div>
 </main>
-<footer>جزء من <a href="../">معرض أعمال وليد</a></footer>
+<p class="hint">اسحب يميناً أو يساراً للتنقل بين الصفحات · انقر نقرتين للتكبير · كبّر بإصبعيك أو بأزرار + و −</p>
+
+<script src="pdf.min.js"></script>
 <script>
 "use strict";
-(async function(){
+(function(){
   var parts=["../files/guide-data-1.txt","../files/guide-data-2.txt","../files/guide-data-3.txt","../files/guide-data-4.txt"];
-  var fill=document.getElementById("barFill"),msg=document.getElementById("loadMsg");
-  try{
-    var texts=[],done=0;
-    await Promise.all(parts.map(async function(u,i){
-      var r=await fetch(u); if(!r.ok) throw new Error(u+" "+r.status);
-      texts[i]=await r.text(); done++; fill.style.width=(done/parts.length*85)+"%";
-    }));
-    var b64=texts.join("").replace(/\s+/g,"");
-    var bin=atob(b64),bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
-    var blob=new Blob([bytes],{type:"application/pdf"});
-    var url=URL.createObjectURL(blob);
-    fill.style.width="100%";
-    document.getElementById("pdfFrame").src=url;
-    var dl=document.getElementById("dlBtn");
-    dl.href=url; dl.removeAttribute("aria-disabled");
-    document.getElementById("loading").style.display="none";
-    if(new URLSearchParams(location.search).get("download")==="1"){ dl.click(); }
-  }catch(e){
-    msg.textContent="تعذّر تحميل الدليل حالياً. حدّث الصفحة وحاول مرة أخرى.";
-    fill.style.width="0";
+  var $=function(id){return document.getElementById(id)};
+  var scroller=$("scroller"),canvas=$("page"),ctx=canvas.getContext("2d");
+  var overlay=$("overlay"),ovTitle=$("ovTitle"),ovMsg=$("ovMsg"),barFill=$("barFill"),ovActions=$("ovActions");
+  var prevBtn=$("prevBtn"),nextBtn=$("nextBtn"),pageInput=$("pageInput"),pageTotal=$("pageTotal");
+  var zoomIn=$("zoomIn"),zoomOut=$("zoomOut"),zoomVal=$("zoomVal"),fitBtn=$("fitBtn"),dlBtn=$("dlBtn");
+  var pdf=null,pageNum=1,totalPages=24,zoom=1,renderTask=null,rendering=false,pendingPage=null,blobUrl=null;
+  var MIN_ZOOM=0.5,MAX_ZOOM=3;
+
+  function setControlsEnabled(on){
+    [prevBtn,nextBtn,zoomIn,zoomOut,fitBtn,pageInput].forEach(function(el){el.disabled=!on});
+    updateNav();
   }
+  function updateNav(){
+    prevBtn.disabled=!pdf||pageNum<=1;
+    nextBtn.disabled=!pdf||pageNum>=totalPages;
+    zoomOut.disabled=!pdf||zoom<=MIN_ZOOM+0.001;
+    zoomIn.disabled=!pdf||zoom>=MAX_ZOOM-0.001;
+    zoomVal.textContent=Math.round(zoom*100)+"%";
+    if(document.activeElement!==pageInput) pageInput.value=pageNum;
+  }
+  function showError(msg){
+    overlay.style.display="grid";
+    ovTitle.textContent="تعذّر عرض الدليل هنا";
+    ovMsg.textContent=msg;
+    $("barWrap").style.display="none";
+    ovActions.innerHTML="";
+    var retry=document.createElement("button");
+    retry.className="tbtn";retry.type="button";retry.textContent="إعادة المحاولة";
+    retry.onclick=function(){location.reload()};
+    ovActions.appendChild(retry);
+    if(blobUrl){
+      var dl=document.createElement("a");
+      dl.className="tbtn primary";dl.href=blobUrl;
+      dl.download="دليل الدعم الفني للحاسب.pdf";dl.textContent="تحميل الدليل";
+      dl.style.marginInlineStart="8px";
+      ovActions.appendChild(dl);
+    }
+  }
+
+  function fitScale(page){
+    var vp=page.getViewport({scale:1});
+    var avail=Math.min(scroller.clientWidth-20,920);
+    return Math.max(avail,240)/vp.width;
+  }
+
+  function renderPage(num){
+    if(!pdf) return;
+    if(rendering){pendingPage=num;return;}
+    rendering=true;
+    pdf.getPage(num).then(function(page){
+      var scale=fitScale(page)*zoom;
+      var vp=page.getViewport({scale:scale});
+      var dpr=Math.min(window.devicePixelRatio||1,2.5);
+      canvas.width=Math.floor(vp.width*dpr);
+      canvas.height=Math.floor(vp.height*dpr);
+      canvas.style.width=Math.floor(vp.width)+"px";
+      canvas.style.height=Math.floor(vp.height)+"px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      if(renderTask){try{renderTask.cancel()}catch(e){}}
+      renderTask=page.render({canvasContext:ctx,viewport:vp});
+      return renderTask.promise.then(function(){
+        rendering=false;renderTask=null;
+        overlay.style.display="none";
+        if(zoom>1.05) scroller.scrollLeft=Math.max(0,(scroller.scrollWidth-scroller.clientWidth)/2);
+        updateNav();
+        if(pendingPage!==null&&pendingPage!==num){var p=pendingPage;pendingPage=null;renderPage(p);}
+        else pendingPage=null;
+      });
+    }).catch(function(err){
+      rendering=false;renderTask=null;
+      if(err&&err.name==="RenderingCancelledException"){
+        if(pendingPage!==null){var p=pendingPage;pendingPage=null;renderPage(p);}
+        return;
+      }
+      showError("حدث خطأ أثناء عرض الصفحة. حدّث الصفحة وحاول مرة أخرى، أو حمّل الدليل مباشرة.");
+    });
+  }
+
+  function goTo(num){
+    if(!pdf) return;
+    num=Math.max(1,Math.min(totalPages,Math.round(num)||1));
+    if(num===pageNum){updateNav();return;}
+    pageNum=num;updateNav();
+    scroller.scrollTop=0;scroller.scrollLeft=0;
+    renderPage(pageNum);
+  }
+  function setZoom(z,keepScroll){
+    zoom=Math.max(MIN_ZOOM,Math.min(MAX_ZOOM,z));
+    updateNav();
+    if(pdf) renderPage(pageNum);
+  }
+
+  prevBtn.onclick=function(){goTo(pageNum-1)};
+  nextBtn.onclick=function(){goTo(pageNum+1)};
+  zoomIn.onclick=function(){setZoom(zoom*1.25)};
+  zoomOut.onclick=function(){setZoom(zoom/1.25)};
+  fitBtn.onclick=function(){setZoom(1);scroller.scrollTop=0;scroller.scrollLeft=0;};
+  pageInput.addEventListener("change",function(){goTo(parseInt(pageInput.value,10))});
+  pageInput.addEventListener("keydown",function(e){if(e.key==="Enter"){goTo(parseInt(pageInput.value,10));pageInput.blur();}});
+
+  document.addEventListener("keydown",function(e){
+    if(e.target===pageInput) return;
+    if(e.key==="ArrowLeft"||e.key==="PageDown"){e.preventDefault();goTo(pageNum+1);}
+    else if(e.key==="ArrowRight"||e.key==="PageUp"){e.preventDefault();goTo(pageNum-1);}
+    else if(e.key==="+"||e.key==="="){setZoom(zoom*1.25);}
+    else if(e.key==="-"||e.key==="_"){setZoom(zoom/1.25);}
+    else if(e.key==="0"){setZoom(1);}
+  });
+
+  // Double-tap / double-click toggles zoom
+  var lastTap=0;
+  canvas.addEventListener("dblclick",function(){setZoom(zoom>1.05?1:2);});
+  canvas.addEventListener("touchend",function(e){
+    var now=Date.now();
+    if(now-lastTap<320&&e.changedTouches.length===1){setZoom(zoom>1.05?1:2);}
+    lastTap=now;
+  },{passive:true});
+
+  // Swipe to turn pages only at fit zoom, mostly-horizontal quick swipes.
+  // RTL book: swipe right = next page, swipe left = previous.
+  var tsX=0,tsY=0,tsT=0;
+  scroller.addEventListener("touchstart",function(e){
+    if(e.touches.length===1){tsX=e.touches[0].clientX;tsY=e.touches[0].clientY;tsT=Date.now();}
+  },{passive:true});
+  scroller.addEventListener("touchend",function(e){
+    if(zoom>1.05||!pdf) return;
+    var t=e.changedTouches[0],dx=t.clientX-tsX,dy=t.clientY-tsY;
+    if(Date.now()-tsT<600&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8){
+      goTo(pageNum+(dx>0?1:-1));
+    }
+  },{passive:true});
+
+  var resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){if(pdf&&zoom===1)renderPage(pageNum);},250);
+  });
+
+  setControlsEnabled(false);
+
+  (async function load(){
+    try{
+      var texts=[],done=0;
+      await Promise.all(parts.map(async function(u,i){
+        var r=await fetch(u); if(!r.ok) throw new Error(u+" "+r.status);
+        texts[i]=await r.text(); done++;
+        barFill.style.width=(done/parts.length*80)+"%";
+      }));
+      var b64=texts.join("").replace(/\s+/g,"");
+      var bin=atob(b64),bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+      var blob=new Blob([bytes],{type:"application/pdf"});
+      blobUrl=URL.createObjectURL(blob);
+      dlBtn.href=blobUrl; dlBtn.removeAttribute("aria-disabled");
+      if(new URLSearchParams(location.search).get("download")==="1"){ dlBtn.click(); }
+
+      if(typeof pdfjsLib==="undefined"){
+        showError("تعذّر تحميل قارئ PDF. يمكنك تحميل الدليل مباشرة من الزر بالأسفل.");
+        return;
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";
+      ovMsg.textContent="جارٍ فتح صفحات الدليل…";
+      barFill.style.width="90%";
+      // Pass a copy: PDF.js may detach the buffer it receives.
+      pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
+      totalPages=pdf.numPages;
+      pageTotal.textContent=totalPages;
+      pageInput.max=totalPages;
+      barFill.style.width="100%";
+      setControlsEnabled(true);
+      renderPage(1);
+    }catch(e){
+      showError("تعذّر تحميل الدليل حالياً. تحقق من الاتصال وحدّث الصفحة، أو حمّله مباشرة.");
+    }
+  })();
 })();
 </script>
 </body>
