@@ -75,8 +75,10 @@ html[lang="en"] .show:nth-child(even) .show-body{direction:ltr}
 .mini-feats{list-style:none;margin:18px 0 24px;display:grid;gap:8px}
 .mini-feats li{display:flex;gap:10px;align-items:flex-start;font-size:.94rem}
 .mini-feats li::before{content:"✓";flex:none;width:21px;height:21px;border-radius:50%;background:#e3f4e8;color:#178a4c;font-size:.72rem;font-weight:800;display:grid;place-items:center;margin-top:3px}
-.card-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
-.card-cta .btn{padding:11px 24px;font-size:.93rem}
+.card-cta{display:flex;gap:10px;flex-wrap:nowrap;margin-top:auto}
+.card-cta .btn{flex:1 1 0;min-width:0;justify-content:center;text-align:center;white-space:nowrap;padding:11px 14px;font-size:.93rem}
+.card-cta .btn:only-child{flex:0 1 auto;padding-inline:30px}
+@media(max-width:560px){.card-cta{gap:8px}.card-cta .btn{padding:11px 8px;font-size:.88rem}}
 @media(max-width:900px){.show{grid-template-columns:1fr}.show-media{min-height:0;aspect-ratio:16/10}.show-body{padding:26px 24px 30px}section{padding:56px 0 6px}}
 .tools{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
 .search{flex:1;min-width:220px}
